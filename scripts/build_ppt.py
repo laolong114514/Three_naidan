@@ -552,8 +552,8 @@ def add_header(slide, s: dict[str, Any], dark: bool = False):
     # kicker pill
     pill_fill = "1C4E49" if dark else AMBER_SOFT
     pill_color = "F3C58A" if dark else AMBER
-    add_pill(slide, 9.75, 0.34, 2.55, 0.32, s["kicker"], pill_fill, pill_color, 8.2)
-    add_text(slide, 12.36, 0.36, 0.5, 0.28, f"{s['no']:02d} / 10", 11, CREAM if dark else TEAL, True, align=PP_ALIGN.RIGHT, font="Georgia")
+    add_pill(slide, 9.45, 0.34, 2.55, 0.32, s["kicker"], pill_fill, pill_color, 8.2)
+    add_text(slide, 12.08, 0.37, 0.77, 0.26, f"{s['no']:02d} / 10", 9.5, CREAM if dark else TEAL, True, align=PP_ALIGN.RIGHT, font="Georgia")
 
 
 def add_footer(slide, dark: bool = False, text: str = "演示数据 · 人工基线为示例值"):
@@ -734,9 +734,9 @@ def build_pptx(ctx: dict[str, Any], slides: list[dict[str, Any]], images: dict[s
             for i, p in enumerate(s["pricing"]):
                 ry = y + 0.02 + i * 1.08
                 add_rect(slide, rx, ry, rw, 0.98, CARD, LINE)
-                add_text(slide, rx + 0.14, ry + 0.1, 1.35, 0.25, p["name"], 10.5, TEAL, True)
-                add_text(slide, rx + 0.14, ry + 0.38, 1.8, 0.34, p["price"], 15.5, AMBER, True)
-                add_text(slide, rx + 2.05, ry + 0.13, rw - 2.2, 0.72, p["desc"], 8.4, MUTED, line_spacing=1.42)
+                add_text(slide, rx + 0.14, ry + 0.09, 1.9, 0.25, p["name"], 10.0, TEAL, True)
+                add_text(slide, rx + 0.14, ry + 0.38, 1.95, 0.34, p["price"], 13.5, AMBER, True)
+                add_text(slide, rx + 2.14, ry + 0.13, rw - 2.28, 0.72, p["desc"], 8.2, MUTED, line_spacing=1.42)
             add_footer(slide)
 
         elif t == "roadmap":
