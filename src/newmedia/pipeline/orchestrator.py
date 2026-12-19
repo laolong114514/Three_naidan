@@ -12,6 +12,7 @@ from ..models import make_steps, normalize_brief, now_iso, shorten, text_len
 from ..providers import demo_engine
 from ..providers.llm import LLMProvider
 from ..providers.tts import build_srt, synthesize_scenes
+from ..skills import VideoGenerationSkill
 from ..validation.report import build_report_markdown
 from ..validation.rubric import content_spec_checks, evaluate_quality, evaluate_run
 from ..video.presets import build_content_scene_specs, build_recap_scene_specs
@@ -44,6 +45,7 @@ def _artifact_list(run: dict[str, Any], run_dir: Path) -> list[dict[str, Any]]:
         ("recap_video", "16:9 复盘视频", "demo_video_16x9.mp4", "video", f"{recap.get('duration', 0):.1f}s · {recap.get('width')}×{recap.get('height')}"),
         ("script", "口播脚本", "script.json", "json", "6 段结构"),
         ("storyboard", "分镜表", "storyboard.json", "json", "6 镜"),
+        ("video_plan", "视频 Skill 规划", "video_plan.json", "json", f"{run.get('video_plan', {}).get('source', 'fallback')}"),
         ("validation", "验证数据", "validation.json", "json", f"质检 {run.get('validation', {}).get('total', '')} 分"),
         ("report", "验证报告", "validation_report.md", "md", "Markdown"),
         ("srt_content", "内容成片字幕", "subtitles_content.srt", "srt", "SRT"),
@@ -76,6 +78,12 @@ def run_pipeline(
     """
     options = options or {}
     brief = normalize_brief(brief_raw)
+    # Config-level defaults apply only when the user did not pick explicitly.
+    vcfg_default = config.get("video", {})
+    if brief.get("video_template") == "auto" and str(vcfg_default.get("template", "auto")).lower() not in ("", "auto"):
+        brief["video_template"] = str(vcfg_default.get("template")).lower()
+    if brief.get("animation_type") == "auto" and str(vcfg_default.get("animation", "auto")).lower() not in ("", "auto"):
+        brief["animation_type"] = str(vcfg_default.get("animation")).lower()
     run_id = run_id or store.new_run_id()
     directory = Path(run_dir) if run_dir else store.run_dir(run_id)
     directory.mkdir(parents=True, exist_ok=True)
@@ -95,6 +103,8 @@ def run_pipeline(
             "tts_label": "",
             "recap_tts": "",
             "recap_tts_label": "",
+            "video_skill": "fallback",
+            "video_skill_label": "",
         },
         "steps": make_steps(),
         "strategy": {},
@@ -105,6 +115,7 @@ def run_pipeline(
         "content_pillar": "",
         "script": {},
         "storyboard": [],
+        "video_plan": {},
         "videos": {},
         "tts": {},
         "timings": {"content_delivery_seconds": None, "total_seconds": None},
@@ -227,7 +238,29 @@ def run_pipeline(
             scene["audio_path"] = scene.get("audio_path", "")
             scene["tts_provider"] = scene.get("tts_provider", "")
         run["storyboard"] = storyboard
-        return f"{len(storyboard)} 个镜头，预计 {sum(float(s.get('seconds', 0) or 0) for s in storyboard):.1f}s"
+
+        # Reusable video Skill: DeepSeek (via unified ModelGateway) plans the
+        # template + per-scene motion; deterministic fallback never blocks runs.
+        skill = VideoGenerationSkill()
+        plan = skill.run({"brief": brief, "storyboard": storyboard}, config)
+        run["video_plan"] = plan
+        plan_scenes = {str(s.get("scene_id")): s for s in plan.get("scenes", [])}
+        for shot in storyboard:
+            refined = plan_scenes.get(str(shot.get("scene_id")), {})
+            if refined.get("subline"):
+                shot["subline"] = refined["subline"]
+        run["mode"]["video_skill"] = str(plan.get("source") or "fallback")
+        if plan.get("used_model"):
+            skill_label = f"{plan.get('provider')} · {plan.get('model')}"
+        else:
+            skill_label = "规则回退"
+        run["mode"]["video_skill_label"] = skill_label
+        _write_json(directory / "video_plan.json", plan)
+        template_label = plan.get("template_label") or ""
+        return (
+            f"{len(storyboard)} 个镜头，预计 {sum(float(s.get('seconds', 0) or 0) for s in storyboard):.1f}s；"
+            f"视频 Skill：{skill_label} · 模板 {template_label}"
+        )
 
     def step5_tts() -> str:
         content_scenes = build_content_scene_specs(run)
@@ -327,6 +360,8 @@ def run_pipeline(
                 int(vcfg.get("recap_height", 1080)),
                 directory,
                 config,
+                template_id="recap",
+                template_label="案例复盘",
                 log=log,
             )
             run["videos"]["recap"] = recap_meta
@@ -345,6 +380,8 @@ def run_pipeline(
         _write_json(directory / "strategy.json", run["strategy"])
         _write_json(directory / "script.json", run["script"])
         _write_json(directory / "storyboard.json", run["storyboard"])
+        if run.get("video_plan"):
+            _write_json(directory / "video_plan.json", run["video_plan"])
         # Record full elapsed time before validation so the report can show both
         # customer-delivery time and full-run time (including the optional recap).
         run["timings"]["total_seconds"] = round(time.perf_counter() - t0, 2)

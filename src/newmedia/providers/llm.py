@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.error
-import urllib.request
 from typing import Any
+
+from .model_gateway import ModelError, ModelGateway, ModelRequest, extract_json_object
 
 
 class LLMError(RuntimeError):
@@ -51,23 +51,10 @@ SYSTEM_PROMPT = """你是一位资深新媒体内容策划与短视频编导。�
 
 
 def _extract_json(text: str) -> dict[str, Any]:
-    text = (text or "").strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*", "", text)
-        text = re.sub(r"\s*```$", "", text)
     try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}")
-        if start < 0 or end <= start:
-            raise LLMError("模型未返回 JSON")
-        try:
-            data = json.loads(text[start : end + 1])
-        except json.JSONDecodeError as exc:
-            raise LLMError(f"模型返回的 JSON 无法解析：{exc}") from exc
-    if not isinstance(data, dict):
-        raise LLMError("模型返回的 JSON 顶层不是对象")
-    return data
+        return extract_json_object(text)
+    except ModelError as exc:
+        raise LLMError(str(exc)) from exc
 
 
 def validate_llm_content(data: dict[str, Any], brief: dict[str, Any]) -> dict[str, Any]:
@@ -149,55 +136,39 @@ def validate_llm_content(data: dict[str, Any], brief: dict[str, Any]) -> dict[st
 
 
 class LLMProvider:
+    """Content-planning LLM adapter backed by the unified ModelGateway."""
+
     def __init__(self, config: dict[str, Any]):
         self.config = config
         self.llm = config.get("llm", {})
         self.mode = str(self.llm.get("mode", "auto")).lower()
-        self.api_key = str(self.llm.get("api_key", "") or "").strip()
+        self.gateway = ModelGateway(config)
 
     @property
     def configured(self) -> bool:
-        return bool(self.api_key) and self.mode != "demo"
+        return self.mode != "demo" and self.gateway.configured
 
     def generate(self, brief: dict[str, Any]) -> dict[str, Any]:
         if self.mode == "demo":
             raise LLMError("llm.mode=demo")
-        if not self.api_key:
-            raise LLMError("未配置 LLM_API_KEY")
-        base_url = str(self.llm.get("base_url", "https://api.openai.com/v1")).rstrip("/")
-        url = f"{base_url}/chat/completions"
-        payload = {
-            "model": self.llm.get("model", "gpt-4o-mini"),
-            "temperature": float(self.llm.get("temperature", 0.5)),
-            "max_tokens": int(self.llm.get("max_tokens", 2600)),
-            "response_format": {"type": "json_object"},
-            "messages": [
+        if not self.configured:
+            raise LLMError("未配置模型 API Key（DEEPSEEK_API_KEY / LLM_API_KEY）")
+        request = ModelRequest(
+            messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {
                     "role": "user",
                     "content": "Brief（JSON）：\n" + json.dumps(brief, ensure_ascii=False, indent=2),
                 },
             ],
-        }
-        request = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-            },
-            method="POST",
+            temperature=float(self.llm.get("temperature", 0.5)),
+            max_tokens=int(self.llm.get("max_tokens", 2600)),
+            timeout_seconds=float(self.llm.get("timeout_seconds", 35)),
+            response_format="json",
         )
         try:
-            with urllib.request.urlopen(request, timeout=float(self.llm.get("timeout_seconds", 35))) as resp:
-                raw = resp.read().decode("utf-8")
-            body = json.loads(raw)
-            content = body["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as exc:
-            raise LLMError(f"LLM HTTP {exc.code}") from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise LLMError(f"LLM 网络错误：{type(exc).__name__}") from exc
-        except (KeyError, IndexError, json.JSONDecodeError, TypeError) as exc:
-            raise LLMError("LLM 响应格式异常") from exc
-        data = _extract_json(content)
+            response = self.gateway.complete(request)
+        except ModelError as exc:
+            raise LLMError(str(exc)) from exc
+        data = _extract_json(response.content)
         return validate_llm_content(data, brief)

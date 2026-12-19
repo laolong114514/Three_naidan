@@ -15,6 +15,12 @@ venv/
 data/runs/*
 !data/runs/.gitkeep
 
+# Generated video intermediates (final MP4/PNG/JSON manifests are kept)
+examples/demo_run/scenes/*.html
+examples/demo_run/scenes/*_pre.png
+examples/demo_run/scenes/segments/
+examples/demo_run/*_concat.txt
+
 # OS / editor
 .DS_Store
 Thumbs.db

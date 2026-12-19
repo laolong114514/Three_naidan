@@ -17,6 +17,11 @@
     currentRun: null,
     currentTab: "overview",
     formBasePreset: null,
+    videoOptions: { templates: [], animations: [] },
+    skillMeta: null,
+    modelStatus: null,
+    materialImages: [],
+    materialLoading: false,
   };
 
   const ICONS = {
@@ -91,6 +96,32 @@
   function icon(name) { return ICONS[name] || ""; }
   function getPreset() { return state.presets.find((p) => p.id === state.demoPresetId) || state.presets[0] || {}; }
   function exampleRunSummary() { return state.runs.find((r) => r.is_example) || null; }
+  function templateChoicesHtml(selected) {
+    const current = selected || "auto";
+    const opts = ['<option value="auto">自动匹配（根据文本 / 素材 / 语气）</option>'].concat(
+      (state.videoOptions.templates || []).map((t) => `<option value="${escapeHtml(t.id)}" ${t.id === current ? "selected" : ""}>${escapeHtml(t.name)} · ${escapeHtml(t.tagline || "")}</option>`)
+    );
+    return opts.join("");
+  }
+  function animationChoicesHtml(selected) {
+    const current = selected || "auto";
+    const opts = (state.videoOptions.animations || [{ id: "auto", name: "自动匹配" }]).map((a) =>
+      `<option value="${escapeHtml(a.id)}" ${a.id === current ? "selected" : ""}>${escapeHtml(a.name)}${a.id === "auto" ? "（按镜头自动选择）" : ""}</option>`
+    );
+    return opts.join("");
+  }
+  function materialPreviewHtml() {
+    if (state.materialLoading) return '<span class="material-hint">正在读取图片素材…</span>';
+    if (!state.materialImages.length) return '<span class="material-hint">可选：上传 1–4 张产品图 / 截图作为视频素材，仅保存在本次运行目录。</span>';
+    return state.materialImages.map((src, i) => `<span class="material-thumb"><img src="${src}" alt="素材 ${i + 1}"><button type="button" data-remove-material="${i}" aria-label="移除素材 ${i + 1}">×</button></span>`).join("")
+      + `<span class="material-hint">已选 ${state.materialImages.length} 张，将自动插入内容成片镜头。</span>`;
+  }
+  function modelStatusText() {
+    const m = state.modelStatus || (state.health && state.health.model) || {};
+    if (m.configured) return `${escapeHtml(m.provider || "模型")} · ${escapeHtml(m.model || "")} 已接入（失败自动回退规则）`;
+    const reason = m.reason === "llm_mode_demo" ? "已强制离线模式" : "未配置 API Key";
+    return `规则回退（${reason}；设置 DEEPSEEK_API_KEY 后启用 DeepSeek）`;
+  }
 
   /* ------------------------------------------------------------------ init */
   document.addEventListener("DOMContentLoaded", init);
@@ -104,6 +135,9 @@
       state.demoPresetId = presetsData.demo_preset_id || (state.presets[0] && state.presets[0].id);
       state.runs = runsData.runs || [];
       state.exampleRunId = runsData.example_run_id || DEMO_RUN_ID;
+      state.videoOptions = presetsData.video_options || state.videoOptions;
+      state.skillMeta = presetsData.video_skill || null;
+      state.modelStatus = presetsData.model_status || health.model || null;
     } catch (err) {
       state.health = { status: "error" };
       toast(`初始化失败：${err.message}`, true);
@@ -128,7 +162,8 @@
     if (!el) return;
     const h = state.health || {};
     if (h.status === "error") { el.textContent = "服务连接失败"; return; }
-    el.textContent = h.llm_configured ? "在线 LLM 已配置 · 自动回退" : "演示引擎就绪 · 在线 LLM 可选";
+    const m = state.modelStatus || h.model || {};
+    el.textContent = m.configured ? `${m.provider || "模型"} · ${m.model || ""} 已配置` : "规则引擎就绪 · 可接 DeepSeek";
   }
 
   function openExample() {
@@ -270,15 +305,32 @@
                   <input id="f_platforms" name="platforms" value="${escapeHtml((preset.platforms || []).join("、"))}" placeholder="视频号、小红书">
                 </div>
                 <div class="form-field">
+                  <label for="f_template">视频模板 <small>多种视觉风格</small></label>
+                  <select id="f_template" name="video_template">${templateChoicesHtml(preset.video_template || "auto")}</select>
+                </div>
+                <div class="form-field">
+                  <label for="f_animation">动画类型 <small>真实逐帧运动</small></label>
+                  <select id="f_animation" name="animation_type">${animationChoicesHtml(preset.animation_type || "auto")}</select>
+                </div>
+                <div class="form-field span-2">
+                  <label for="f_material_text">补充文本素材 <small>可选：产品介绍 / 口播金句 / 数据说明，会进入画面与模型规划</small></label>
+                  <textarea id="f_material_text" name="material_text" placeholder="例如：我们的客户平均 3 周跑通内容获客闭环，复购率提升 18%（示例素材）">${escapeHtml(preset.material_text || "")}</textarea>
+                </div>
+                <div class="form-field span-2">
+                  <label for="f_material_images">图片素材 <small>可选：最多 4 张，自动插入成片镜头；不发送给外部模型</small></label>
+                  <input id="f_material_images" name="material_images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+                  <div class="material-preview" id="materialPreview">${materialPreviewHtml()}</div>
+                </div>
+                <div class="form-field">
                   <label>固定流程</label>
-                  <input value="7 步 · 9:16 成片 + 16:9 复盘 + 验证报告" disabled>
+                  <input value="7 步 · 视频 Skill 规划 · 9:16 成片 + 16:9 复盘" disabled>
                 </div>
               </div>
               <div class="form-error" id="formError"></div>
               <div class="form-actions">
                 <button type="submit" class="btn btn-dark" id="formSubmitBtn">${icon("spark")}开始一键生成</button>
                 <button type="button" class="btn btn-ghost" id="resetPresetBtn">重置为示例</button>
-                <span class="form-hint">生成期间可看到 7 步状态与耗时；无 API Key 时自动使用内置演示引擎。</span>
+                <span class="form-hint">视频 Skill 通过统一模型层调用 DeepSeek 规划模板与逐镜动画；未配置 Key 或调用失败时自动回退规则，不阻断出片。</span>
               </div>
             </form>
           </div>
@@ -288,7 +340,7 @@
               <div class="kicker">WHAT YOU GET</div>
               <h3 style="margin:2px 0 12px;font-size:18px;font-weight:900;">本次运行将交付</h3>
               <div class="output-list">
-                ${[["01", "策略卡", "受众、痛点、单一主张、卖点与 CTA"], ["02", "3 个标题", "痛点直击 / 观点反转 / 方法清单"], ["03", "口播脚本", "6 段结构，约 45 秒"], ["04", "6 镜分镜", "屏幕大字、口播、时长与字幕"], ["05", "9:16 内容成片", "配音 + 字幕 + 视觉模板"], ["06", "16:9 复盘视频", "同一次运行的真实数据"], ["07", "效果验证报告", "8 维质检 + 规格 + 耗时对照"]].map((it) => `
+                ${[["01", "策略卡", "受众、痛点、单一主张、卖点与 CTA"], ["02", "3 个标题", "痛点直击 / 观点反转 / 方法清单"], ["03", "口播脚本", "6 段结构，约 45 秒"], ["04", "6 镜分镜", "屏幕大字、口播、时长与字幕"], ["05", "9:16 动态成片", "多模板 + 真实动效 + 配音字幕"], ["06", "16:9 复盘视频", "同一次运行的真实数据"], ["07", "效果验证报告", "8 维质检 + 规格 + 耗时对照"]].map((it) => `
                   <div class="output-item"><span class="n">${it[0]}</span><div><strong>${it[1]}</strong><span>${it[2]}</span></div></div>
                 `).join("")}
               </div>
@@ -298,11 +350,13 @@
               <h3 style="margin:2px 0 12px;font-size:18px;font-weight:900;">运行方式与边界</h3>
               <div class="mode-list">
                 <div class="mode-row"><span class="k">内容生成</span><span class="v ${state.health && state.health.llm_configured ? "" : "amber"}">${state.health && state.health.llm_configured ? "在线 LLM 已配置；失败自动回退" : "演示引擎（离线）；可接在线 LLM"}</span></div>
+                <div class="mode-row"><span class="k">视频 Skill</span><span class="v ${state.modelStatus && state.modelStatus.configured ? "" : "amber"}">${modelStatusText()}</span></div>
+                <div class="mode-row"><span class="k">视觉模板 / 动画</span><span class="v">${(state.videoOptions.templates || []).length} 种模板 · ${Math.max(0, (state.videoOptions.animations || []).length - 1)} 种动画</span></div>
                 <div class="mode-row"><span class="k">配音</span><span class="v">Edge TTS；失败自动静音 + 字幕</span></div>
                 <div class="mode-row"><span class="k">外部平台</span><span class="v amber">未接入；发布与互动为演示范围</span></div>
                 <div class="mode-row"><span class="k">真实转化</span><span class="v">待发布后 7 天回填，不造假</span></div>
               </div>
-              <div class="side-note">演示案例为虚构 Brief；质检、规格与成片耗时来自本次真实运行；人工基线为可配置的示例值。</div>
+              <div class="side-note">视频 Skill 仅服务端调用模型（每运行 1 次）；用户显式选定的模板/动画优先；图片素材只在本地渲染，不上传给模型。演示案例为虚构 Brief。</div>
             </div>
           </aside>
         </section>
@@ -348,6 +402,69 @@
     `;
   }
 
+  function updateMaterialPreview() {
+    const holder = $("#materialPreview");
+    if (!holder) return;
+    holder.innerHTML = materialPreviewHtml();
+    $$("[data-remove-material]", holder).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-remove-material"));
+        state.materialImages.splice(idx, 1);
+        updateMaterialPreview();
+      });
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("读取图片失败"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function compressImageFile(file) {
+    const dataUrl = await readFileAsDataUrl(file);
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxSide = 1280;
+          let width = img.naturalWidth || img.width;
+          let height = img.naturalHeight || img.height;
+          if (width > maxSide || height > maxSide) {
+            const ratio = Math.min(maxSide / width, maxSide / height);
+            width = Math.max(1, Math.round(width * ratio));
+            height = Math.max(1, Math.round(height * ratio));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width; canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", 0.84));
+        } catch (err) { resolve(dataUrl); }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  async function handleMaterialFiles(files) {
+    const picked = Array.from(files || []).filter((f) => /^image\//i.test(f.type || "")).slice(0, 4);
+    if (!picked.length) return;
+    state.materialLoading = true;
+    updateMaterialPreview();
+    try {
+      state.materialImages = await Promise.all(picked.map(compressImageFile));
+    } catch (err) {
+      toast(`图片素材读取失败：${err.message}`, true);
+    }
+    state.materialLoading = false;
+    updateMaterialPreview();
+    const input = $("#f_material_images");
+    if (input) input.value = "";
+  }
+
   function bindHomeEvents() {
     const demoBtn = $("#heroDemoBtn");
     if (demoBtn) demoBtn.addEventListener("click", startDemoRun);
@@ -356,7 +473,15 @@
     const form = $("#briefForm");
     if (form) form.addEventListener("submit", handleFormSubmit);
     const resetBtn = $("#resetPresetBtn");
-    if (resetBtn) resetBtn.addEventListener("click", () => { state.formBasePreset = JSON.parse(JSON.stringify(getPreset() || {})); renderHome(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      state.formBasePreset = JSON.parse(JSON.stringify(getPreset() || {}));
+      state.materialImages = [];
+      state.materialLoading = false;
+      renderHome();
+    });
+    const materialInput = $("#f_material_images");
+    if (materialInput) materialInput.addEventListener("change", (event) => handleMaterialFiles(event.target.files));
+    updateMaterialPreview();
     const viewAll = $("#viewAllRunsBtn");
     if (viewAll) viewAll.addEventListener("click", () => navTo("history"));
     bindRunOpeners($("#view"));
@@ -405,6 +530,10 @@
     if (audience !== baseAudience) { brief.audience_short = ""; }
     if (matchAsset) { brief.asset_name = `《${matchAsset[1]}》`; } else if (base.cta && cta !== base.cta) { brief.asset_name = ""; }
     if (cta !== base.cta) { brief.action_line = `回复【${keyword}】领取资料`; }
+    brief.video_template = ($("#f_template") && $("#f_template").value) || "auto";
+    brief.animation_type = ($("#f_animation") && $("#f_animation").value) || "auto";
+    brief.material_text = (($("#f_material_text") && $("#f_material_text").value) || "").trim();
+    brief.material_images = state.materialImages.slice(0, 4);
     return brief;
   }
 
@@ -616,6 +745,60 @@
   }
 
   /* ------------------------------------------------------------------ result */
+  function videoPlanOf(run) { return (run && run.video_plan) || {}; }
+  function planSceneMap(run) {
+    const map = {};
+    (videoPlanOf(run).scenes || []).forEach((s) => { map[s.scene_id] = s; });
+    return map;
+  }
+  function planBadgeHtml(run) {
+    const plan = videoPlanOf(run);
+    if (!plan || !Object.keys(plan).length) return "";
+    if (plan.used_model) {
+      return `<span class="tag tag-teal">视频 Skill：${escapeHtml(plan.provider || "模型")} · ${escapeHtml(plan.model || "")}</span>`;
+    }
+    return `<span class="tag tag-amber">视频 Skill：规则回退</span>`;
+  }
+  function skillPanelHtml(run) {
+    const plan = videoPlanOf(run);
+    if (!plan || !Object.keys(plan).length) return "";
+    const scenes = plan.scenes || [];
+    const used = Boolean(plan.used_model);
+    const sourceText = used
+      ? `${escapeHtml(plan.provider || "")} · ${escapeHtml(plan.model || "")}`
+      : "确定性规则引擎（DeepSeek 未命中时自动回退）";
+    const fallback = plan.fallback_reason
+      ? `<div class="notice-strip amber mt-12">${icon("info")}<span><b>回退原因：</b>${escapeHtml(plan.fallback_reason)}</span></div>`
+      : "";
+    const warnings = (plan.warnings || []).length
+      ? `<div class="notice-strip mt-12">${icon("info")}<span><b>调整提示：</b>${escapeHtml((plan.warnings || []).join("；"))}</span></div>`
+      : "";
+    return `
+      <div class="panel panel-pad skill-panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">REUSABLE SKILL · VIDEO GENERATION</div>
+            <h3>视频 Skill 规划：模板、逐镜动画与画面提示</h3>
+            <p class="sub">由统一模型接入层在分镜阶段调用一次；用户显式选择的模板/动画优先，失败自动回退且不阻断出片。</p>
+          </div>
+          <span class="tag ${used ? "tag-teal" : "tag-amber"}">${used ? "模型命中" : "规则回退"}</span>
+        </div>
+        <div class="skill-meta-grid">
+          <div class="skill-meta"><span>模型来源</span><b>${sourceText}</b></div>
+          <div class="skill-meta"><span>视觉模板</span><b>${escapeHtml(plan.template_label || "杂志编辑")}</b></div>
+          <div class="skill-meta"><span>动画编排</span><b>${escapeHtml(plan.animation_type === "mixed" ? "逐镜混合" : (scenes[0] && scenes[0].animation_label) || plan.animation_type || "自动")}</b></div>
+          <div class="skill-meta"><span>调用耗时</span><b>${plan.used_model ? escapeHtml(fmtNum(plan.latency_ms, 0)) + " ms" : "0 ms"}</b></div>
+        </div>
+        ${plan.rationale ? `<div class="notice-strip teal mt-12">${icon("info")}<span><b>规划说明：</b>${escapeHtml(plan.rationale)}</span></div>` : ""}
+        <div class="skill-scenes">
+          ${scenes.map((s) => `<span class="skill-scene-chip"><b>${escapeHtml(s.scene_id)}</b> ${escapeHtml(s.animation_label || s.animation || "")}${s.subline ? ` · ${escapeHtml(s.subline)}` : ""}</span>`).join("")}
+        </div>
+        ${fallback}${warnings}
+        <div class="small muted" style="margin-top:10px;">调用边界：每个运行最多 1 次服务端模型调用，浏览器不接触 Key；仅发送文本与镜头摘要，不上传图片素材二进制；结果只用于本地视频渲染配置。</div>
+      </div>
+    `;
+  }
+
   function renderResult(run, tab) {
     stopPolling();
     state.activeRunId = run.run_id;
@@ -637,6 +820,8 @@
           <button type="button" class="back-link" id="resultHomeBtn">← 新建任务</button>
           <div class="flex items-center gap-8 flex-wrap">
             <span class="tag ${isExample ? "tag-amber" : "tag-teal"}">${isExample ? "示例案例" : "本次运行"}</span>
+            ${planBadgeHtml(run)}
+            ${(run.video_plan && run.video_plan.template_label) ? `<span class="tag tag-muted">${escapeHtml(run.video_plan.template_label)}模板</span>` : ""}
             <span class="tag tag-muted">${escapeHtml(mode.llm_label || "演示引擎")}</span>
             <span class="tag tag-muted">${escapeHtml(mode.tts_label || "未生成配音")}</span>
             <span class="tag tag-muted">演示数据</span>
@@ -784,11 +969,15 @@
           </div>
           <div class="video-meta-row">
             <span class="meta-pill">${escapeHtml(run.mode?.tts_label || "配音")}</span>
+            <span class="meta-pill">${escapeHtml((run.video_plan || {}).template_label || "杂志编辑")}模板</span>
+            <span class="meta-pill">${escapeHtml(((run.video_plan || {}).animation_type === "mixed") ? "逐镜混合动画" : (((run.video_plan || {}).scenes || [])[0]?.animation_label || "真实动效"))}</span>
             <span class="meta-pill">配音 + 字幕 + 屏幕大字</span>
             <a class="btn btn-ghost btn-sm" style="margin-left:auto;" href="${fileUrl(id, "content_video_9x16.mp4", { download: true })}">${icon("download")}下载成片</a>
           </div>
         </div>
       </div>
+
+      ${skillPanelHtml(run)}
 
       <div class="overview-bottom">
         <div class="panel panel-pad">
@@ -859,11 +1048,12 @@
   function tabStoryboard(run) {
     const id = run.run_id;
     const storyboard = run.storyboard || [];
+    const planMap = planSceneMap(run);
     return `
       <div class="panel panel-pad" style="margin-bottom:16px;">
         <div class="panel-head" style="margin-bottom:4px;">
-          <div><div class="kicker">STORYBOARD</div><h3>6 镜分镜表：从口播到画面</h3><p class="sub">每一镜都有屏幕大字、辅助说明、口播字幕与实际时长；画面由产品按同一套模板自动渲染。</p></div>
-          <span class="tag tag-teal">9:16 · 1080×1920</span>
+          <div><div class="kicker">STORYBOARD</div><h3>6 镜分镜表：从口播到画面与动画</h3><p class="sub">每一镜都有屏幕大字、辅助说明、口播字幕、实际时长与对应动画；画面由产品按所选模板自动渲染。</p></div>
+          <span class="tag tag-teal">9:16 · 1080×1920 · ${escapeHtml((run.video_plan || {}).template_label || "杂志编辑")}</span>
         </div>
       </div>
       <div class="storyboard-grid">
@@ -874,6 +1064,7 @@
             </a>
             <div class="sb-body">
               <div class="sb-head"><span class="no">0${i + 1} · ${escapeHtml(s.label || "")}</span><span class="sec">${fmtNum(s.seconds, 1)}s</span></div>
+              <div class="sb-anim"><span class="meta-pill">动画 · ${escapeHtml((planMap[s.scene_id] || {}).animation_label || "自动匹配")}</span>${(planMap[s.scene_id] || {}).motion_note ? `<span class="meta-pill">${escapeHtml(planMap[s.scene_id].motion_note)}</span>` : ""}</div>
               <div class="sb-screen">${escapeHtml(s.on_screen_text || "")}</div>
               <p class="sb-narration">${nl2br(s.narration || "")}</p>
               <div class="sb-sub">${escapeHtml(s.subline || "")}${s.tts_provider ? ` · 配音：${s.tts_provider === "edge" ? "在线 TTS" : "静音回退"}` : ""}</div>
@@ -889,7 +1080,10 @@
     const content = run.videos?.content || {};
     const recap = run.videos?.recap || {};
     const storyboard = run.storyboard || [];
+    const planMap = planSceneMap(run);
+    const plan = videoPlanOf(run);
     return `
+      ${skillPanelHtml(run)}
       <div class="videos-grid">
         <div class="panel video-card">
           <div class="video-card-head">
@@ -909,7 +1103,7 @@
         </div>
         <div class="panel video-card">
           <div class="video-card-head">
-            <div><h3>9:16 内容成片</h3><p>给客户发布的新媒体成片，6 镜 · 配音 + 字幕。</p></div>
+            <div><h3>9:16 动态内容成片</h3><p>${escapeHtml(plan.template_label || "杂志编辑")}模板 · ${escapeHtml(plan.animation_type === "mixed" ? "逐镜混合动画" : "真实动效")} · 配音 + 字幕。</p></div>
             <span class="tag tag-teal">${escapeHtml(fmtNum(content.duration, 1))}s</span>
           </div>
           <div class="phone-shell">
@@ -919,18 +1113,19 @@
           </div>
           <div class="video-meta-row">
             <span class="meta-pill">${escapeHtml(content.width || 1080)}×${escapeHtml(content.height || 1920)}</span>
+            <span class="meta-pill">${escapeHtml(content.template_label || plan.template_label || "杂志编辑")}模板</span>
             <span class="meta-pill">${escapeHtml(fmtNum(content.size_mb, 2))} MB</span>
             <a class="btn btn-ghost btn-sm" style="margin-left:auto;" href="${fileUrl(id, "content_video_9x16.mp4", { download: true })}">${icon("download")}下载</a>
           </div>
         </div>
       </div>
       <div class="panel panel-pad">
-        <div class="panel-head"><div><div class="kicker">CONTENT SCENES</div><h3>内容成片的 6 张真实场景帧</h3><p class="sub">点击任意一张可在新标签页查看原图；这些帧也是 16:9 复盘视频的素材来源。</p></div><span class="tag tag-muted">真实渲染</span></div>
+        <div class="panel-head"><div><div class="kicker">CONTENT SCENES</div><h3>内容成片的 6 张真实场景帧与逐镜动画</h3><p class="sub">点击任意一张可在新标签页查看原图；成片 MP4 内已烧录真实运动动画（推镜 / 滑动 / 擦除 / 3D 透视等）。</p></div><span class="tag tag-muted">真实渲染</span></div>
         <div class="scene-gallery">
           ${storyboard.map((s, i) => `
             <a class="scene-thumb" href="${fileUrl(id, `scenes/content_s${i + 1}.png`)}" target="_blank" rel="noopener">
               <img src="${fileUrl(id, `scenes/content_s${i + 1}.png`)}" alt="分镜 ${i + 1}" loading="lazy">
-              <span>0${i + 1} · ${escapeHtml(s.label || "")} · ${fmtNum(s.seconds, 1)}s</span>
+              <span>0${i + 1} · ${escapeHtml(s.label || "")} · ${fmtNum(s.seconds, 1)}s · ${escapeHtml((planMap[s.scene_id] || {}).animation_label || "自动")}</span>
             </a>
           `).join("")}
         </div>

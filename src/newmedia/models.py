@@ -34,6 +34,55 @@ DEFAULT_SELLING_POINTS = [
     "先定受众与单一动作，再放大数量",
 ]
 
+VIDEO_TEMPLATE_CHOICES = ["auto", "editorial", "aurora", "kinetic", "tech3d"]
+ANIMATION_CHOICES = ["auto", "fade", "zoom", "slide", "wipe", "typewriter", "pulse", "flip3d"]
+MATERIAL_IMAGE_RE = re.compile(r"^materials/[A-Za-z0-9_.\-]+\.(png|jpg|jpeg|webp)$", re.I)
+
+
+def _normalize_choice(value: Any, allowed: list[str], default: str = "auto") -> str:
+    text = str(value or "").strip().lower()
+    return text if text in allowed else default
+
+
+def _normalize_material_images(value: Any, limit: int = 6) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, (str, dict)):
+        value = [value]
+    if not isinstance(value, (list, tuple)):
+        return []
+    images: list[str] = []
+    for item in value:
+        if isinstance(item, dict):
+            item = item.get("path") or item.get("file") or item.get("src") or ""
+        rel = str(item or "").strip().replace("\\", "/").lstrip("/")
+        if not rel or ".." in rel.split("/"):
+            continue
+        if MATERIAL_IMAGE_RE.match(rel) and rel not in images:
+            images.append(rel)
+        if len(images) >= limit:
+            break
+    return images
+
+
+def _normalize_material_text(raw: dict[str, Any]) -> str:
+    text = str(raw.get("material_text") or raw.get("materials_text") or "").strip()
+    if text:
+        return text[:600]
+    materials = raw.get("materials")
+    if isinstance(materials, str):
+        return materials.strip()[:600]
+    if isinstance(materials, list):
+        parts = []
+        for item in materials:
+            if isinstance(item, dict):
+                item = item.get("text") or item.get("content") or ""
+            item = str(item or "").strip()
+            if item:
+                parts.append(item)
+        return " ".join(parts)[:600]
+    return ""
+
 
 def now_iso() -> str:
     return datetime.now(CN_TZ).isoformat(timespec="seconds")
@@ -154,6 +203,10 @@ def normalize_brief(raw: dict[str, Any]) -> dict[str, Any]:
         "action_line": str(raw.get("action_line", "")).strip() or default_action_line(keyword),
         "cta_lead": str(raw.get("cta_lead", "")).strip() or "我们把上面的方法整理成了一份资料。",
         "disclaimer": str(raw.get("disclaimer", "")).strip() or DEFAULT_DISCLAIMER,
+        "video_template": _normalize_choice(raw.get("video_template") or raw.get("template"), VIDEO_TEMPLATE_CHOICES),
+        "animation_type": _normalize_choice(raw.get("animation_type") or raw.get("animation"), ANIMATION_CHOICES),
+        "material_text": _normalize_material_text(raw),
+        "material_images": _normalize_material_images(raw.get("material_images") or raw.get("images")),
     }
     return brief
 

@@ -4,24 +4,67 @@ from __future__ import annotations
 from typing import Any
 
 from ..models import STEP_SPECS
+from .styles import animation_meta, resolve_animation, resolve_template, template_meta
 
 
 def _platforms(brief: dict[str, Any]) -> str:
     return " · ".join(brief.get("platforms", []))
 
 
+def _short_material(text: str, limit: int = 96) -> str:
+    text = str(text or "").strip()
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1].rstrip() + "…"
+
+
+def _media_map(images: list[str], scene_count: int) -> dict[int, list[str]]:
+    """Distribute uploaded material images across scenes (first, point, later)."""
+    slots = [0, 2, 4, 1, 3, 5]
+    slots += list(range(6, scene_count))
+    mapping: dict[int, list[str]] = {}
+    for i, image in enumerate(images):
+        if not slots:
+            break
+        slot = slots[i % len(slots)]
+        if slot >= scene_count:
+            continue
+        mapping.setdefault(slot, [])
+        if len(mapping[slot]) < 2:
+            mapping[slot].append(image)
+    return mapping
+
+
 def build_content_scene_specs(run: dict[str, Any]) -> list[dict[str, Any]]:
-    """Build 6 scene specs for the 9:16 content video from the storyboard."""
+    """Build 6 scene specs for the 9:16 content video from the storyboard.
+
+    Template, per-scene motion and user material are resolved from the brief:
+    the same storyboard can produce different-looking and differently animated
+    videos depending on the user's text, assets and parameters.
+    """
     brief = run["brief"]
     platform_text = _platforms(brief)
+    template_id = str(run.get("video_plan", {}).get("template_id") or resolve_template(brief))
+    template = template_meta(template_id)
+    material_text = _short_material(brief.get("material_text", ""))
+    image_map = _media_map(list(brief.get("material_images") or []), len(run["storyboard"]))
+    has_material = bool(material_text or image_map)
+    plan = run.get("video_plan") or {}
+    plan_scenes = {str(s.get("scene_id")): s for s in plan.get("scenes", [])}
     scenes: list[dict[str, Any]] = []
     for i, shot in enumerate(run["storyboard"], start=1):
+        kind = shot.get("kind", "point")
+        planned = plan_scenes.get(f"s{i}", {})
+        animation = str(planned.get("animation") or "").strip().lower()
+        if animation not in {"fade", "zoom", "slide", "wipe", "typewriter", "pulse", "flip3d"}:
+            animation = resolve_animation(brief, kind, template_id, i - 1, has_material=has_material)
+        media = image_map.get(i - 1, [])
         scenes.append(
             {
                 "scene_id": f"s{i}",
                 "index": i,
                 "total": len(run["storyboard"]),
-                "kind": shot.get("kind", "point"),
+                "kind": kind,
                 "label": shot.get("label", f"镜头 {i}"),
                 "on_screen_text": shot.get("on_screen_text", ""),
                 "subline": shot.get("subline", ""),
@@ -33,6 +76,12 @@ def build_content_scene_specs(run: dict[str, Any]) -> list[dict[str, Any]]:
                 "asset_name": run["strategy"].get("asset_name", ""),
                 "seconds": shot.get("seconds", 7.0),
                 "audio_path": shot.get("audio_path", ""),
+                "template_id": template_id,
+                "theme_label": template["name"],
+                "animation": animation,
+                "animation_label": animation_meta(animation)["name"],
+                "material_text": material_text if i in (2, 4) else "",
+                "media": media,
             }
         )
     return scenes
@@ -211,4 +260,11 @@ def build_recap_scene_specs(
             ),
         },
     ]
+    template_id = resolve_template(brief)
+    for i, scene in enumerate(scenes):
+        animation = resolve_animation(brief, str(scene.get("kind", "")), template_id, i)
+        scene["template_id"] = "editorial"
+        scene["theme_label"] = "案例复盘"
+        scene["animation"] = animation
+        scene["animation_label"] = animation_meta(animation)["name"]
     return scenes

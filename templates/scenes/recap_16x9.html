@@ -252,9 +252,11 @@
   .outro-stamp .tick { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,249,240,.22); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
   .outro-meta { margin-top: 20px; font-size: 21px; color: rgba(255,253,248,.72); line-height: 1.6; }
   .outro-disc { margin-top: 8px; font-size: 17px; color: rgba(255,253,248,.5); line-height: 1.5; }
+  /* reveal=0 is used as the "before" frame for wipe / typewriter motion */
+  body.reveal-0 .main, body.reveal-0 .bottom { visibility: hidden; }
 </style>
 </head>
-<body>
+<body class="reveal-{{ scene.reveal | default(1) }}">
 <div class="stage {% if scene.kind in ['cover', 'outro'] %}dark{% endif %}">
   <div class="frame">
     <div class="topbar">

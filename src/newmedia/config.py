@@ -50,11 +50,42 @@ def load_config() -> dict[str, Any]:
             pass
     if os.getenv("NEWMEDIA_LLM_MODE"):
         cfg["llm"]["mode"] = os.getenv("NEWMEDIA_LLM_MODE", "auto").lower()
+    if os.getenv("NEWMEDIA_MODEL_PROVIDER"):
+        cfg["llm"]["provider"] = os.getenv("NEWMEDIA_MODEL_PROVIDER", "auto").lower()
+    elif os.getenv("NEWMEDIA_LLM_PROVIDER"):
+        cfg["llm"]["provider"] = os.getenv("NEWMEDIA_LLM_PROVIDER", "auto").lower()
     if os.getenv("LLM_BASE_URL"):
         cfg["llm"]["base_url"] = os.getenv("LLM_BASE_URL")
     if os.getenv("LLM_MODEL"):
         cfg["llm"]["model"] = os.getenv("LLM_MODEL")
     cfg["llm"]["api_key"] = os.getenv("LLM_API_KEY", "").strip()
+
+    providers = cfg["llm"].setdefault("providers", {})
+    deepseek = providers.setdefault("deepseek", {})
+    deepseek.setdefault("base_url", "https://api.deepseek.com/v1")
+    deepseek.setdefault("model", "deepseek-chat")
+    if os.getenv("DEEPSEEK_API_KEY"):
+        deepseek["api_key"] = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if os.getenv("DEEPSEEK_BASE_URL"):
+        deepseek["base_url"] = os.getenv("DEEPSEEK_BASE_URL")
+    if os.getenv("DEEPSEEK_MODEL"):
+        deepseek["model"] = os.getenv("DEEPSEEK_MODEL")
+    openai = providers.setdefault("openai", {})
+    openai.setdefault("base_url", "https://api.openai.com/v1")
+    openai.setdefault("model", "gpt-4o-mini")
+    if os.getenv("LLM_API_KEY"):
+        openai["api_key"] = os.getenv("LLM_API_KEY", "").strip()
+    if os.getenv("LLM_BASE_URL"):
+        openai["base_url"] = os.getenv("LLM_BASE_URL")
+    if os.getenv("LLM_MODEL"):
+        openai["model"] = os.getenv("LLM_MODEL")
+    custom = providers.setdefault("custom", {})
+    if os.getenv("CUSTOM_API_KEY"):
+        custom["api_key"] = os.getenv("CUSTOM_API_KEY", "").strip()
+    if os.getenv("CUSTOM_BASE_URL"):
+        custom["base_url"] = os.getenv("CUSTOM_BASE_URL")
+    if os.getenv("CUSTOM_MODEL"):
+        custom["model"] = os.getenv("CUSTOM_MODEL")
 
     if os.getenv("NEWMEDIA_TTS_MODE"):
         cfg["tts"]["mode"] = os.getenv("NEWMEDIA_TTS_MODE", "auto").lower()
@@ -62,6 +93,10 @@ def load_config() -> dict[str, Any]:
         cfg["tts"]["voice"] = os.getenv("NEWMEDIA_TTS_VOICE")
     if os.getenv("NEWMEDIA_BROWSER_PATH"):
         cfg["video"]["browser_path"] = os.getenv("NEWMEDIA_BROWSER_PATH")
+    if os.getenv("NEWMEDIA_VIDEO_TEMPLATE"):
+        cfg["video"]["template"] = os.getenv("NEWMEDIA_VIDEO_TEMPLATE")
+    if os.getenv("NEWMEDIA_VIDEO_ANIMATION"):
+        cfg["video"]["animation"] = os.getenv("NEWMEDIA_VIDEO_ANIMATION")
 
     return cfg
 

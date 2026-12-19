@@ -32,11 +32,11 @@ Brief（一句需求）
 | --- | --- |
 | 内容质检 | **95 / 100（A）**，8 维规则评分带证据 |
 | 规格检查 | **11 / 11 通过**（内容成片 6 项 + 复盘视频 5 项） |
-| 交付耗时 | **34.2 秒**（从输入需求到可发布成片与验证就绪） |
-| 完整流程 | **86.2 秒**（额外包含 16:9 复盘视频的配音与渲染） |
-| 人工基线对照 | 90 分钟/条（示例基线）→ 时间节省 **99.4%**，约 158 倍 |
-| 9:16 内容成片 | 1080×1920 · 42.4 秒 · 6 镜 · 配音 + 字幕 |
-| 16:9 复盘视频 | 1920×1080 · 2:49 · 8 场景 · 配音 + 字幕 |
+| 交付耗时 | **51.7 秒**（从输入需求到可发布成片与验证就绪） |
+| 完整流程 | **152.3 秒**（额外包含 16:9 复盘视频的配音与渲染） |
+| 人工基线对照 | 90 分钟/条（示例基线）→ 时间节省 **99.0%**，约 104.5 倍 |
+| 9:16 内容成片 | 1080×1920 · 42.4 秒 · 6 镜 · **3D 科技模板** · 6 镜真实动画（3D 透视翻转 / 滑入 / 擦除揭示 / 呼吸脉冲）· 配音 + 字幕 |
+| 16:9 复盘视频 | 1920×1080 · 2:49 · 8 场景 · 逐镜头动画编排 · 配音 + 字幕 |
 
 > 人工基线为可在配置中替换的示例值；完整口径见 [docs/VALIDATION.md](docs/VALIDATION.md)。
 
@@ -60,17 +60,19 @@ Brief（一句需求）
 
 | 视频 | 文件 | 说明 |
 | --- | --- | --- |
-| 16:9 案例复盘视频（路演主视频） | [`deliverables/demo_video_16x9.mp4`](deliverables/demo_video_16x9.mp4) | 2:49，8 场景：钩子 → 输入需求 → 7 步流程 → 内容资产 → 9:16 成片 → 效果验证 → 目标用户 → 片尾。片尾写明“本视频由本产品一键生成”。 |
-| 9:16 内容成片（给客户发布） | [`deliverables/content_video_9x16.mp4`](deliverables/content_video_9x16.mp4) | 42.4 秒，6 镜，1080×1920，配音 + 字幕 + 屏幕大字。 |
+| 16:9 案例复盘视频（路演主视频） | [`deliverables/demo_video_16x9.mp4`](deliverables/demo_video_16x9.mp4) | 2:49，8 场景：钩子 → 输入需求 → 7 步流程 → 内容资产 → 9:16 成片 → 效果验证 → 目标用户 → 片尾。逐镜应用 3D 翻转 / 滑入 / 擦除 / 逐行显现 / 脉冲。片尾写明“本视频由本产品一键生成”。 |
+| 9:16 内容成片（给客户发布） | [`deliverables/content_video_9x16.mp4`](deliverables/content_video_9x16.mp4) | 42.4 秒，6 镜，1080×1920，3D 科技模板，配音 + 字幕 + 真实运动动画。 |
+
+> 视频画面不再是固定模板：模板（杂志编辑 / 流光极光 / 动态大字 / 3D 科技）与逐镜动画（淡入推镜 / 缩放聚焦 / 滑入 / 擦除揭示 / 逐行显现 / 呼吸脉冲 / 3D 透视翻转）由「视频生成 Skill」按 Brief 文本、素材与参数选择，用户显式指定时始终优先。详见 [docs/SKILL_AND_MODEL_LAYER.md](docs/SKILL_AND_MODEL_LAYER.md) 与下文「视频模板与动画」。
 
 完整脚本、分镜、数据映射、关键结果与重生成方式见 **[docs/VIDEO_PLAN.md](docs/VIDEO_PLAN.md)**。
 
 **生成原理（无人工剪辑）：**
 
-1. `templates/scenes/*.html` 是两套视觉模板（16:9 复盘片 / 9:16 内容片），使用与界面相同的设计令牌。
+1. `templates/scenes/*.html` 是两套场景骨架（16:9 复盘片 / 9:16 内容片），9:16 支持 `editorial / aurora / kinetic / tech3d` 四套视觉主题与素材图片卡。
 2. 流水线把 `run.json`、脚本、分镜、验证数字填入模板，用 **Edge / Chrome 无头模式**逐场景截图。
 3. `edge-tts` 逐场景生成中文配音；单场景或全部失败时自动降级为 **静音轨 + 字幕**，不阻断出片。
-4. `imageio-ffmpeg` 自带 FFmpeg 按配音时长合成场景片段并拼接为 H.264 MP4；字幕同时输出 SRT 并烧录在画面中。
+4. `imageio-ffmpeg` 自带 FFmpeg 按配音时长给每个镜头叠加真实动画（Ken Burns 推镜 / 横向滑入 / 呼吸脉冲 / `perspective` 3D 翻转 / `xfade` 擦除与逐行揭示），再拼接为 H.264 MP4；字幕同时输出 SRT 并烧录在画面中。
 
 > 想换一个 Brief？改首页表单后重新运行，视频、PPT、报告里的数字会一起变化。
 
@@ -149,44 +151,102 @@ python scripts/run_demo.py --silent   # 静音 + 字幕，快速离线回归
 复制 `.env.example` 为 `.env`，按需填写：
 
 ```dotenv
-# 不填 Key 也能跑：自动使用内置演示引擎
+# ---- 统一模型接入层 / 视频 Skill ----
+NEWMEDIA_MODEL_PROVIDER=auto     # auto | deepseek | openai | custom | demo（auto 优先 DeepSeek）
+NEWMEDIA_LLM_MODE=auto           # auto | demo（demo 强制离线，不发起任何在线模型调用）
+DEEPSEEK_API_KEY=                # 配置后视频 Skill 自动走 DeepSeek；不填则规则回退
+DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+DEEPSEEK_MODEL=deepseek-chat
+
+# 其他模型（可选）：OpenAI 兼容端点
 LLM_API_KEY=
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=gpt-4o-mini
-NEWMEDIA_LLM_MODE=auto        # auto | demo | openai
-NEWMEDIA_TTS_MODE=auto        # auto | edge | silent
+CUSTOM_API_KEY=
+CUSTOM_BASE_URL=
+CUSTOM_MODEL=
+
+# ---- 视频视觉 ----
+NEWMEDIA_VIDEO_TEMPLATE=auto     # auto | editorial | aurora | kinetic | tech3d
+NEWMEDIA_VIDEO_ANIMATION=auto    # auto | fade | zoom | slide | wipe | typewriter | pulse | flip3d
+
+# ---- TTS / 服务 / 浏览器 ----
+NEWMEDIA_TTS_MODE=auto           # auto | edge | silent
 NEWMEDIA_TTS_VOICE=zh-CN-XiaoxiaoNeural
 NEWMEDIA_PORT=5050
-NEWMEDIA_BROWSER_PATH=        # 留空自动查找 Edge / Chrome
+NEWMEDIA_BROWSER_PATH=           # 留空自动查找 Edge / Chrome
 ```
 
-其他可调参数在 [`config/config.yaml`](config/config.yaml)：视频分辨率/时长区间/帧率、TTS 语速（内容片与复盘片分开）、基线（`baseline.manual_minutes` / `manual_quality`）、质检权重、禁语表等。
+其他可调参数在 [`config/config.yaml`](config/config.yaml)：视频分辨率/时长区间/帧率、TTS 语速（内容片与复盘片分开）、`llm.providers.*`、基线（`baseline.manual_minutes` / `manual_quality`）、质检权重、禁语表等。
 
 **运行模式与降级（界面与报告如实标注）：**
 
 | 能力 | 首选 | 回退 |
 | --- | --- | --- |
-| 内容生成 | OpenAI 兼容在线 LLM（`LLM_API_KEY`） | 无 Key / 请求失败 → 内置确定性演示引擎（`demo` / `demo_fallback`） |
+| 内容生成 | 统一模型层在线 LLM（`DEEPSEEK_API_KEY` / `LLM_API_KEY`） | 无 Key / 请求失败 → 内置确定性演示引擎（`demo` / `demo_fallback`） |
+| 视频 Skill 规划 | DeepSeek（`deepseek-chat`，严格 JSON） | 未配 Key / 超时 / HTTP 错误 / 非法 JSON 或模板 → 规则引擎（`fallback`），不阻断出片 |
 | 配音 | Edge TTS 在线中文配音 | 单镜失败 → 该镜静音；全部失败 → 整片静音 + 字幕 |
-| 视频画面 | Edge / Chrome 无头截图 + FFmpeg | 环境自检给出阻塞项；可用 Pillow 兜底方案二次开发 |
+| 视频画面 | Edge / Chrome 无头截图 + FFmpeg 真实运动滤镜 | 环境自检给出阻塞项；可用 Pillow 兜底方案二次开发 |
+
+---
+
+## 视频模板与动画
+
+视频不再是单一固定模板：首页表单新增「视频模板」「动画类型」「补充文本素材」「图片素材（最多 4 张）」，留空或选“自动”时由技能按输入决定。
+
+| 模板 id | 名称 | 视觉特征 |
+| --- | --- | --- |
+| `editorial` | 杂志编辑（默认） | 暖纸底 + 衬线标题 + 编号版式 |
+| `aurora` | 流光极光 | 深蓝紫渐变 + 柔光球 + 玻璃卡 |
+| `kinetic` | 动态大字 | 黑底荧光绿 + 粗黑大字 |
+| `tech3d` | 3D 科技 | 深色网格 + 霓虹青紫 + CSS 等距 3D 立方体 |
+
+| 动画 id | 名称 | 渲染方式（FFmpeg） |
+| --- | --- | --- |
+| `fade` | 淡入推镜 | `zoompan` + `fade` |
+| `zoom` | 缩放聚焦 | `zoompan` 推近 |
+| `slide` | 平滑滑入 | `zoompan` 横向位移动画 |
+| `pulse` | 呼吸脉冲 | `zoompan` 正弦缩放 |
+| `flip3d` | 3D 透视翻转 | `perspective`（`sense=destination` 逐帧）+ 推镜 |
+| `wipe` | 擦除揭示 | `reveal=0` 预帧 + `xfade=wipeleft` |
+| `typewriter` | 逐行显现 | `reveal=0` 预帧 + `xfade=wipedown` |
+
+- 自动解析：`resolve_template` 按显式值 → Brief 关键词（科技/AI → `tech3d`，年轻潮流/快节奏 → `kinetic`，极光/美学/高端 → `aurora`，否则 `editorial`）；`resolve_animation` 按模板 × 镜头作用（钩子/痛点/要点/CTA）+ 素材有无选择。
+- 用户显式选择的模板或动画**始终优先**于模型与规则建议；每镜实际动画写入 `video_plan.json`、`content_scenes.json` 与水印在视频元信息里。
+- 素材图片保存在本次运行目录 `materials/`，只以相对路径写入 `run.json`；渲染时内联为 data URI 嵌入场景 HTML，**不上传给模型**。
+
+---
+
+## 可复用 Skill 与统一模型接入层
+
+> 完整说明（配置项、调用边界、错误处理、结果展示、扩展方式、验证边界）：**[docs/SKILL_AND_MODEL_LAYER.md](docs/SKILL_AND_MODEL_LAYER.md)**
+
+- **Skill 契约**：`src/newmedia/skills/base.py` 的 `BaseSkill`（`name/title/version/description/input_schema/output_schema/config_requirements/call_boundary/error_handling/result_display` + `run(payload, config)`）；`VideoGenerationSkill` 为视频生成技能，`manifest(config)` 可在运行时可查询。
+- **流程集成**：第 ④ 步分镜设计调用一次 Skill，输出模板、逐镜动画、辅助 `subline` 与规划说明；写入 `run["video_plan"]` 与 `video_plan.json`，驱动第 ⑥ 步场景模板与 FFmpeg 动画。第 ④ 步消息显示「视频 Skill：… · 模板 …」。
+- **统一模型层**：`src/newmedia/providers/model_gateway.py` 的 `ModelGateway` 统一处理提供方解析、密钥读取、OpenAI 兼容请求、JSON 提取、错误归一化（`ModelError.code`：`missing_api_key / http_error / network_error / bad_response / invalid_json / unknown_provider / adapter_error`）；`register_adapter(name, adapter)` 可接入其他模型 API；内容生成 `LLMProvider` 也改为经由它调用。
+- **调用边界**：每次运行最多 1 次模型调用（服务端执行，浏览器不接触 Key）；只发送 Brief 文本、素材文本（≤500 字）、素材图片数量、分镜文案摘要与模板/动画白名单；不发送图片二进制；无外部写操作。模型参数 `temperature=0.35`、`max_tokens=900`、超时 ≤30s。`llm.mode=demo` 强制离线。
+- **错误处理**：任何失败（缺 Key、HTTP 非 2xx、网络/超时、非 JSON、模板/动画不在白名单、缺镜头）都回退到确定性规则（`source=fallback` + `fallback_reason`），缺个别镜头时按规则补齐并写 `warnings`，**绝不阻断视频生成**；错误信息不包含 API Key。用户显式模板/动画锁定不被模型覆盖。
+- **结果展示**：结果页顶部标签「视频 Skill：规则回退 / DeepSeek」+ 模板名；「视频成片」页 Skill 面板展示模型来源、模板、动画编排、耗时、规划说明、逐镜动画 chip、回退原因与告警；分镜表每镜标注动画；`video_plan.json` 可下载。
+- **运行时接口**：`GET /api/health`（`video_skill` 模式与原因）、`GET /api/video/options`（模板/动画元数据 + Skill manifest + 模型状态）、`GET /api/skills`（Skill manifest + `model_layer`）、`GET /api/presets`。
 
 ---
 
 ## 功能清单
 
-- **需求输入**：预设“天一 · 合作企业服务”虚构案例；可改品牌、产品、受众、目标、卖点、CTA、语气、平台与时长。
+- **需求输入**：预设“天一 · 合作企业服务”虚构案例；可改品牌、产品、受众、目标、卖点、CTA、语气、平台、时长，以及视频模板、动画类型、补充文本素材与图片素材。
 - **7 步固定流水线**：每步记录状态、耗时与消息；后台线程运行，前端轮询展示；刷新/重启后可恢复历史。
-- **内容资产**：策略卡、3 个标题与推荐理由、6 段口播脚本、6 镜分镜、SRT 字幕。
-- **双视频输出**：9:16 内容成片 + 16:9 案例复盘视频，全部由产品根据当次运行数据生成。
+- **内容资产**：策略卡、3 个标题与推荐理由、6 段口播脚本、6 镜分镜（带逐镜动画标签）、SRT 字幕。
+- **双视频输出**：9:16 内容成片（4 套视觉模板 + 7 种真实运动动画 + 素材卡）+ 16:9 案例复盘视频，全部由产品根据当次运行数据生成。
+- **可复用视频 Skill**：复用 `BaseSkill` 契约；可接 DeepSeek 或其他模型，失败透明回退规则引擎。
 - **效果验证**：8 维质检（带证据）、规格检查、耗时对照、改进建议、发布后 7 天回填模板。
-- **本地历史**：示例案例常驻 + 每次运行独立目录；支持重新运行、删除本次运行、下载全部产物。
-- **零密钥可跑**：无 API Key 使用演示引擎；在线 LLM 与离线模式输出同一 schema，切换无感。
+- **本地历史**：示例案例常驻 + 每次运行独立目录；支持重新运行（复制素材图片）、删除本次运行、下载全部产物。
+- **零密钥可跑**：无 API Key 使用演示引擎与规则回退；在线模型与离线模式输出同一 schema，切换无感。
 
 ### 明确不做（MVP 边界）
 
 - 不接入真实公众号 / 视频号 / 小红书 / 抖音发布，不抓取真实用户评论或私信。
 - 不做多用户登录、权限、云端数据库、支付、多租户 SaaS。
-- 不做在线剪辑器、数字人、复杂动效或第三方 AI 视频生成模型。
+- 不做在线剪辑器、数字人、第三方 AI 视频生成模型；`tech3d` 的 3D 立方体为 CSS 等距造型，`flip3d` 为 FFmpeg 透视变换而非外部 3D 建模引擎。
 - 不伪造真实观众数据、客户案例或效果承诺；演示案例与基线均如实标注。
 
 ---
@@ -206,18 +266,23 @@ yi-ren-cheng-jun/
 │  ├─ pipeline/orchestrator.py     # 7 步编排、计时、失败与降级、run.json 持久化
 │  ├─ providers/
 │  │  ├─ demo_engine.py            # 离线确定性内容生成
-│  │  ├─ llm.py                    # OpenAI 兼容调用 + 严格 JSON 校验 + 回退
+│  │  ├─ llm.py                    # 基于 ModelGateway 的内容生成 + 严格 JSON 校验 + 回退
+│  │  ├─ model_gateway.py          # 统一模型接入层（deepseek/openai/custom + register_adapter）
 │  │  └─ tts.py                    # edge-tts 批量配音 + 静音 WAV 回退 + SRT
+│  ├─ skills/
+│  │  ├─ base.py                   # 可复用 Skill 契约（manifest + run）
+│  │  └─ video_skill.py            # 视频生成 Skill：模板/逐镜动画/素材辅助文案 + 规则回退
 │  ├─ video/
-│  │  ├─ presets.py                # 9:16 六镜 / 16:9 八场景的内容编排
-│  │  └─ renderer.py               # 模板 → 无头截图 → FFmpeg 片段 → 拼接 → probe
+│  │  ├─ styles.py                 # 4 套视觉模板 / 7 种动画注册表与自动解析
+│  │  ├─ presets.py                # 9:16 六镜 / 16:9 八场景的内容编排（读取 video_plan 与素材）
+│  │  └─ renderer.py               # 模板 → 无头截图 → FFmpeg 真实动画片段 → 拼接 → probe
 │  ├─ validation/
 │  │  ├─ rubric.py                 # 8 维质检 + 规格检查 + 效率对照
 │  │  └─ report.py                 # Markdown 验证报告
 │  └─ storage/runs.py              # 本地运行目录、历史与安全文件访问
 ├─ templates/
 │  ├─ index.html                   # 工作台壳
-│  └─ scenes/content_9x16.html     # 9:16 场景模板
+│  ├─ scenes/content_9x16.html     # 9:16 场景模板（editorial/aurora/kinetic/tech3d 主题）
 │  └─ scenes/recap_16x9.html       # 16:9 场景模板
 ├─ static/css/app.css  static/js/app.js  static/img/favicon.svg
 ├─ scripts/
@@ -227,6 +292,7 @@ yi-ren-cheng-jun/
 │  └─ build_ppt.py                 # 生成 PPTX + PDF + VIDEO_PLAN.md + PPT_CONTENT.md
 ├─ examples/demo_run/              # 已冻结的示例运行（run.json、视频、场景图、报告）
 ├─ docs/
+│  ├─ SKILL_AND_MODEL_LAYER.md     # 视频 Skill 与统一模型接入层（配置/边界/错误/展示）
 │  ├─ VIDEO_PLAN.md                # 演示视频方案（脚本/分镜/关键结果/数据映射）
 │  ├─ PPT_CONTENT.md               # 路演 PPT 逐页内容 + 讲稿 + Q&A
 │  ├─ VALIDATION.md                # 验证方法与口径
@@ -237,7 +303,7 @@ yi-ren-cheng-jun/
 │  ├─ 一人成军_路演PPT.pptx  一人成军_路演PPT.pdf
 │  └─ 验证报告.md
 ├─ data/runs/                      # 运行时产出（.gitignore 忽略，仅保留 .gitkeep）
-└─ tests/                          # pytest：流水线 / 验证 / API / 视频契约
+└─ tests/                          # pytest：流水线 / 验证 / API / 视频契约 / 动画与 Skill
 ```
 
 ---
@@ -252,9 +318,11 @@ Flask（src/newmedia/web.py）
         │  后台线程
         ▼
 Orchestrator（7 步固定流水线）
-  ├─ LLM Provider：OpenAI 兼容 / 演示引擎（自动回退）
+  ├─ ModelGateway（统一模型接入层：DeepSeek / OpenAI 兼容 / 可注册适配器；未配 Key 规则回退）
+  │    ├─ 内容生成 LLMProvider（在线模型 / 演示引擎）
+  │    └─ VideoGenerationSkill（④ 分镜设计内 1 次调用：模板 + 逐镜动画 + 辅助文案）
   ├─ TTS Provider：edge-tts / 静音 WAV（单镜或整片回退）
-  ├─ Video Renderer：Jinja2 场景模板 → Edge 无头截图 → FFmpeg 片段 → 拼接 Probe
+  ├─ Video Renderer：Jinja2 多主题场景模板 → Edge 无头截图 → FFmpeg 动画片段 → 拼接 Probe
   └─ Validation：8 维质检 + 规格检查 + 效率对照
         │
         ▼
@@ -283,7 +351,7 @@ data/runs/<run_id>/ 或 examples/demo_run/
 
 详见 **[docs/VALIDATION.md](docs/VALIDATION.md)** 与示例报告 [`deliverables/验证报告.md`](deliverables/验证报告.md)。
 
-- **过程验证**：7/7 步完成，状态、耗时、日志可见；示例运行 9:16 交付耗时 34.2 秒，完整流程（含复盘视频）86.2 秒。
+- **过程验证**：7/7 步完成，状态、耗时、日志可见；示例运行 9:16 交付耗时 51.7 秒，完整流程（含复盘视频）152.3 秒。
 - **交付验证**：8 维质检 95/100（A）；规格检查 11/11 通过；合规项一票否决。
 - **效果验证**：实测耗时对照 90 分钟/条示例基线；真实发布后的曝光、完播、互动、咨询与成交**尚未验证**，验证报告与结果页留了 7 天回填模板，不伪造数据。
 
@@ -314,7 +382,8 @@ pytest -q
 - `tests/test_pipeline.py`：演示引擎输出、7 步流水线（静音快速路径）、失败/降级与产物完整性。
 - `tests/test_validation.py`：权重合计、8 维评分、合规一票否决、规格与效率计算。
 - `tests/test_api.py`：健康检查、预设/示例读取、创建运行并轮询完成、非法路径拒绝、删除保护。
-- `tests/test_video_contract.py`：真实生成两支视频后校验分辨率、时长、场景数、字幕与 CTA（会调用 Edge 无头截图与 FFmpeg，耗时约 1–2 分钟；可 `-m "not slow"` 跳过）。
+- `tests/test_video_contract.py`：真实生成两支视频后校验分辨率、时长、场景数、字幕与 CTA（会调用 Edge 无头截图与 FFmpeg，耗时约 2–3 分钟；可 `-m "not slow"` 跳过）。
+- `tests/test_animation_skill.py`：模板/动画注册表与自动解析、素材字段与路径安全、`ModelGateway` 选路与 `register_adapter`、Skill 正常调用与严格校验、用户锁定覆盖、非法 JSON/模板/动画回退、`ModelError` 与无 Key/demo 回退、`video_plan` 驱动场景、素材图片落盘、`/api/video/options` `/api/skills` `/api/health` 边界。
 
 > 测试在 `tmp_path` 中写入独立运行目录，不污染 `examples/demo_run`。
 
@@ -328,6 +397,7 @@ pytest -q
 | 16:9 案例复盘视频（路演主视频） | `deliverables/demo_video_16x9.mp4` |
 | 9:16 内容成片 | `deliverables/content_video_9x16.mp4` |
 | 演示视频方案（脚本、分镜、关键结果、数据映射） | `docs/VIDEO_PLAN.md` |
+| 视频 Skill 与统一模型接入层说明 | `docs/SKILL_AND_MODEL_LAYER.md` |
 | 路演 PPT（可编辑 PPTX / 播放 PDF） | `deliverables/一人成军_路演PPT.pptx`、`.pdf` |
 | 路演 PPT 完整逐页内容 + 讲稿 + Q&A | `docs/PPT_CONTENT.md` |
 | 示例运行原始数据与全部产物 | `examples/demo_run/` |
@@ -347,9 +417,10 @@ pytest -q
 
 **已知限制：**
 
-- 视频为静态场景 + 配音 + 字幕的“幻灯片式成片”，不是逐帧动画或数字人口播；场景转场为硬切。
+- 视频为“HTML 场景截图 + 真实运动滤镜（推镜/滑入/擦除/3D 透视翻转）+ 配音 + 字幕”的成片，不是逐帧生成式视频或数字人口播；场景之间仍为硬切衔接。
 - 场景截图依赖本机 Edge / Chrome 与中文字体；无浏览器时视频渲染会失败并给出明确错误（`scripts/check_env.py` 可提前检查）。
-- 演示引擎为确定性模板引擎，不等同于在线大模型；配置 `LLM_API_KEY` 后才会走在线模型。
+- 演示引擎为确定性模板引擎，不等同于在线大模型；视频 Skill 与内容生成在配置 `DEEPSEEK_API_KEY`（或 `LLM_API_KEY`）后才会走在线模型；仓库未附带真实 DeepSeek 在线调用的端到端验证（本机无 Key），在线协议路径由单元测试覆盖。
+- `tech3d` 模板的 3D 立方体为 CSS 等距造型，`flip3d` 为 FFmpeg 透视变换，不是外部 3D 建模引擎产物；上传图片素材仅本地渲染，不上传模型。
 - `edge-tts` 与 `mutagen` 为独立安装的第三方包，分别遵循 LGPL-3.0 与 GPL-2.0-or-later；本项目未修改或内嵌其源码，详见 `docs/THIRD_PARTY_NOTICES.md`。
 
 ---

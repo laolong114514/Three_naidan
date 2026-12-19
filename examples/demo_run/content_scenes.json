@@ -15,6 +15,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 3.52,
     "audio_path": "audio\\content_s1.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "flip3d",
+    "animation_label": "3D 透视翻转",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   },
   {
@@ -33,6 +39,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 7.55,
     "audio_path": "audio\\content_s2.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "slide",
+    "animation_label": "平滑滑入",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   },
   {
@@ -51,6 +63,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 7.22,
     "audio_path": "audio\\content_s3.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "wipe",
+    "animation_label": "擦除揭示",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   },
   {
@@ -69,6 +87,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 8.8,
     "audio_path": "audio\\content_s4.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "wipe",
+    "animation_label": "擦除揭示",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   },
   {
@@ -87,6 +111,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 5.99,
     "audio_path": "audio\\content_s5.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "wipe",
+    "animation_label": "擦除揭示",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   },
   {
@@ -105,6 +135,12 @@
     "asset_name": "《企业新媒体获客自检表》",
     "seconds": 9.31,
     "audio_path": "audio\\content_s6.mp3",
+    "template_id": "tech3d",
+    "theme_label": "3D 科技",
+    "animation": "pulse",
+    "animation_label": "呼吸脉冲",
+    "material_text": "",
+    "media": [],
     "tts_provider": "edge"
   }
 ]

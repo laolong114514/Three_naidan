@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T12:08:53+08:00",
+  "generated_at": "2026-12-19T14:33:24+08:00",
   "total": 95,
   "max_total": 100,
   "grade": "A（优秀）",
@@ -84,7 +84,7 @@
         "key": "content_exists",
         "label": "9:16 内容成片存在",
         "passed": true,
-        "detail": "content_video_9x16.mp4（1.41 MB）"
+        "detail": "content_video_9x16.mp4（5.72 MB）"
       },
       {
         "key": "content_resolution",
@@ -120,7 +120,7 @@
         "key": "recap_exists",
         "label": "16:9 复盘视频存在",
         "passed": true,
-        "detail": "demo_video_16x9.mp4（5.91 MB）"
+        "detail": "demo_video_16x9.mp4（18.14 MB）"
       },
       {
         "key": "recap_resolution",
@@ -149,13 +149,13 @@
     ]
   },
   "efficiency": {
-    "actual_seconds": 34.24,
-    "total_seconds": 86.15,
-    "actual_minutes": 0.57,
+    "actual_seconds": 51.69,
+    "total_seconds": 152.26,
+    "actual_minutes": 0.86,
     "manual_minutes": 90.0,
     "manual_seconds": 5400.0,
-    "saved_percent": 99.4,
-    "speedup_x": 157.7,
+    "saved_percent": 99.0,
+    "speedup_x": 104.5,
     "quality_score": 95,
     "manual_quality": 72.0,
     "quality_delta": 23.0,

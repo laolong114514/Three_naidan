@@ -13,12 +13,29 @@ paths:
   deliverables_dir: "deliverables"
 
 llm:
-  mode: "auto"                       # auto | demo | openai
+  provider: "auto"                   # auto | deepseek | openai | custom | demo（auto: 优先 DeepSeek）
+  mode: "auto"                       # auto | demo | openai（兼容旧配置；demo 强制离线）
   base_url: "https://api.openai.com/v1"
   model: "gpt-4o-mini"
   timeout_seconds: 35
   temperature: 0.5
   max_tokens: 2600
+  providers:
+    deepseek:
+      base_url: "https://api.deepseek.com/v1"
+      model: "deepseek-chat"
+      supports_json_mode: true
+      # API Key 只从环境变量 DEEPSEEK_API_KEY 读取，不写入配置文件或产物
+    openai:
+      base_url: "https://api.openai.com/v1"
+      model: "gpt-4o-mini"
+      supports_json_mode: true
+      # API Key 从环境变量 LLM_API_KEY 读取
+    custom:
+      base_url: ""
+      model: ""
+      supports_json_mode: true
+      # 后续接入其他 OpenAI 兼容模型：填写 base_url/model，并配置 CUSTOM_API_KEY
 
 tts:
   mode: "auto"                       # auto | edge | silent
@@ -43,6 +60,8 @@ video:
   preset: "veryfast"
   audio_bitrate: "128k"
   browser_path: ""                   # 留空则自动查找 Edge / Chrome
+  template: "auto"                   # auto | editorial | aurora | kinetic | tech3d
+  animation: "auto"                  # auto | fade | zoom | slide | wipe | typewriter | pulse | flip3d
 
 baseline:
   manual_minutes: 90

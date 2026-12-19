@@ -1,0 +1,67 @@
+{
+  "skill": "video-generation",
+  "version": "1.0.0",
+  "source": "fallback",
+  "provider": "",
+  "model": "",
+  "template_id": "tech3d",
+  "template_label": "3D 科技",
+  "animation_type": "mixed",
+  "scenes": [
+    {
+      "scene_id": "s1",
+      "animation": "flip3d",
+      "animation_label": "3D 透视翻转",
+      "subline": "问题不在流量，在链路",
+      "motion_note": ""
+    },
+    {
+      "scene_id": "s2",
+      "animation": "slide",
+      "animation_label": "平滑滑入",
+      "subline": "内容没接上数据链路 · 线索没接上跟进责任",
+      "motion_note": ""
+    },
+    {
+      "scene_id": "s3",
+      "animation": "wipe",
+      "animation_label": "擦除揭示",
+      "subline": "只讲中小企业老板最疼的一个场景",
+      "motion_note": ""
+    },
+    {
+      "scene_id": "s4",
+      "animation": "wipe",
+      "animation_label": "擦除揭示",
+      "subline": "回复【自检】领自检表，或预约诊断",
+      "motion_note": ""
+    },
+    {
+      "scene_id": "s5",
+      "animation": "wipe",
+      "animation_label": "擦除揭示",
+      "subline": "看清哪篇内容真的带来咨询",
+      "motion_note": ""
+    },
+    {
+      "scene_id": "s6",
+      "animation": "pulse",
+      "animation_label": "呼吸脉冲",
+      "subline": "评论区或私信回复即可领取",
+      "motion_note": ""
+    }
+  ],
+  "rationale": "未使用在线模型，按 Brief 语气/平台/素材与镜头作用由规则选择模板与动画。",
+  "fallback_reason": "missing_api_key",
+  "warnings": [],
+  "latency_ms": 0.0,
+  "used_model": false,
+  "model_status": {
+    "configured": false,
+    "provider": "",
+    "model": "",
+    "reason": "missing_api_key",
+    "available": [],
+    "mode": "auto"
+  }
+}
