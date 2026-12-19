@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>{{ scene.scene_id }} · 16:9 案例复盘</title>
+<style>
+  :root {
+    --paper: {{ brand.colors.paper or '#F4F0E6' }};
+    --card: {{ brand.colors.card or '#FFFDF8' }};
+    --teal: {{ brand.colors.teal or '#0D4F4A' }};
+    --teal-2: {{ brand.colors.teal_2 or '#1A7F76' }};
+    --amber: {{ brand.colors.amber or '#C96A1B' }};
+    --ink: {{ brand.colors.ink or '#1B2522' }};
+    --muted: {{ brand.colors.muted or '#5F6B66' }};
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden; background: var(--paper);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(circle at 98% -4%, rgba(201,106,27,.18), transparent 28%),
+      radial-gradient(circle at -2% 102%, rgba(26,127,118,.16), transparent 32%),
+      linear-gradient(160deg, #FAF6EE 0%, var(--paper) 52%, #EEE9DB 100%);
+  }
+  .stage::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(13,79,74,.12) 1.5px, transparent 1.5px);
+    background-size: 34px 34px; opacity: .42;
+  }
+  .stage.dark {
+    background:
+      radial-gradient(circle at 88% 6%, rgba(201,106,27,.30), transparent 34%),
+      radial-gradient(circle at 6% 96%, rgba(26,127,118,.40), transparent 40%),
+      linear-gradient(150deg, #0B403C 0%, #0D4F4A 52%, #123B38 100%);
+    color: var(--paper);
+  }
+  .stage.dark::before { background-image: radial-gradient(rgba(255,253,248,.16) 1.5px, transparent 1.5px); opacity: .35; }
+  .frame {
+    position: relative; z-index: 2; width: 1920px; height: 1080px;
+    padding: 42px 72px 28px; display: flex; flex-direction: column;
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; margin-bottom: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 50px; height: 50px; border-radius: 14px; background: var(--teal); color: #FFFDF8;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900;
+  }
+  .dark .brand-mark { background: var(--amber); color: #FFF9F0; }
+  .brand-name { font-size: 24px; font-weight: 800; color: var(--teal); line-height: 1.2; }
+  .brand-sub { margin-top: 3px; font-size: 16px; color: var(--muted); letter-spacing: .06em; }
+  .dark .brand-name { color: #FFFDF8; }
+  .dark .brand-sub { color: rgba(255,253,248,.62); }
+  .top-right { display: flex; align-items: center; gap: 18px; }
+  .kicker-pill {
+    padding: 8px 16px; border-radius: 999px; background: rgba(201,106,27,.14); color: var(--amber);
+    font-size: 19px; font-weight: 800; letter-spacing: .08em; white-space: nowrap;
+  }
+  .dark .kicker-pill { background: rgba(255,253,248,.10); color: #F3C58A; }
+  .page-no { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: .06em; }
+  .dark .page-no { color: rgba(255,253,248,.72); }
+
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; padding: 6px 0 12px; }
+  .headline { font-size: 58px; font-weight: 900; line-height: 1.22; color: var(--teal); letter-spacing: .01em; }
+  .headline .accent { color: var(--amber); }
+  .subcopy { font-size: 25px; line-height: 1.6; color: var(--muted); }
+  .eyebrow { font-size: 19px; font-weight: 800; letter-spacing: .14em; color: var(--amber); margin-bottom: 10px; }
+
+  /* ---------- caption ---------- */
+  .bottom { flex: 0 0 auto; position: relative; z-index: 2; margin-top: 6px; }
+  .caption-label { margin-bottom: 7px; font-size: 16px; font-weight: 800; letter-spacing: .16em; color: var(--amber); }
+  .caption {
+    background: var(--teal); color: #FFFDF8; border-radius: 16px; padding: 14px 22px 15px 26px;
+    border-left: 7px solid var(--amber); font-size: 25px; line-height: 1.5; font-weight: 600;
+    letter-spacing: .01em; box-shadow: 0 14px 34px rgba(13,79,74,.14);
+  }
+  .dark .caption { background: rgba(6,35,33,.55); border: 1px solid rgba(255,253,248,.2); border-left: 7px solid var(--amber); box-shadow: none; color: #FFFDF8; }
+  .progress { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+  .dots { display: flex; flex: 1; gap: 7px; }
+  .dot { flex: 1; height: 5px; border-radius: 99px; background: rgba(13,79,74,.14); }
+  .dot.on { background: var(--amber); }
+  .dark .dot { background: rgba(255,253,248,.16); }
+  .dark .dot.on { background: var(--amber); }
+  .progress-note { font-size: 15px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
+  .dark .progress-note { color: rgba(255,253,248,.6); }
+
+  /* ---------- cover ---------- */
+  .cover-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 54px; align-items: center; width: 100%; }
+  .dark .kicker-pill.cover-kicker { background: rgba(255,253,248,.10); color: #F3C58A; }
+  .cover-title { margin: 18px 0 18px; font-size: 122px; line-height: 1.08; font-weight: 900; letter-spacing: .01em; color: #FFFDF8; }
+  .cover-title .line { display: block; }
+  .cover-title .amber { color: #F3C58A; }
+  .cover-sub { font-size: 29px; line-height: 1.55; color: rgba(255,253,248,.78); max-width: 840px; }
+  .cover-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 26px; }
+  .cover-meta .chip { padding: 10px 16px; border-radius: 10px; background: rgba(255,253,248,.09); border: 1px solid rgba(255,253,248,.16); font-size: 22px; font-weight: 600; color: #FFFDF8; }
+  .cover-meta .chip.amber { background: var(--amber); border-color: var(--amber); color: #FFF9F0; font-weight: 800; }
+  .ticket-wrap { position: relative; padding: 22px 8px; }
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(243,197,138,.35); }
+  .ring.r1 { width: 520px; height: 520px; right: -40px; top: -24px; }
+  .ring.r2 { width: 390px; height: 390px; right: 24px; top: 34px; border-color: rgba(255,253,248,.16); }
+  .ticket {
+    position: relative; z-index: 2; width: 94%; margin-left: auto; background: #FFFDF8; color: var(--ink);
+    border-radius: 24px; padding: 28px 30px 26px; transform: rotate(1.6deg);
+    box-shadow: 0 30px 70px rgba(0,0,0,.28);
+  }
+  .ticket-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px dashed #D7CFC0; }
+  .ticket-title { font-size: 24px; font-weight: 900; color: var(--teal); letter-spacing: .02em; }
+  .ticket-tag { padding: 6px 12px; border-radius: 999px; background: #FBF0DF; color: var(--amber); font-size: 16px; font-weight: 800; }
+  .ticket-list { margin-top: 12px; display: grid; gap: 0; }
+  .ticket-row { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid #EEE8DC; }
+  .ticket-row:last-child { border-bottom: 0; }
+  .ticket-check { width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex: 0 0 auto; }
+  .ticket-name { font-size: 23px; font-weight: 800; color: var(--ink); flex: 1; }
+  .ticket-meta { font-size: 17px; color: var(--muted); }
+
+  /* ---------- brief ---------- */
+  .brief-grid { display: grid; grid-template-columns: .68fr 1.32fr; gap: 46px; align-items: stretch; width: 100%; }
+  .brief-left { display: flex; flex-direction: column; justify-content: center; }
+  .brief-left .headline { font-size: 66px; line-height: 1.18; }
+  .brief-left .subcopy { margin-top: 20px; font-size: 25px; max-width: 520px; }
+  .click-badge { display: inline-flex; align-items: baseline; gap: 12px; margin-top: 28px; padding: 14px 18px; border-radius: 16px; background: var(--amber); color: #FFF9F0; align-self: flex-start; }
+  .click-badge b { font-family: Georgia, serif; font-size: 48px; line-height: 1; }
+  .click-badge span { font-size: 22px; font-weight: 800; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-content: center; }
+  .field { padding: 15px 20px 16px; border-radius: 15px; background: rgba(255,253,248,.9); border: 1px solid var(--line, #DCD5C7); min-height: 128px; }
+  .field .label { font-size: 16px; font-weight: 800; color: var(--amber); letter-spacing: .12em; margin-bottom: 6px; }
+  .field .value { font-size: 23px; line-height: 1.48; font-weight: 700; color: #2F3B37; }
+  .field.wide { grid-column: span 2; min-height: 100px; }
+
+  /* ---------- pipeline ---------- */
+  .pipeline-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+  .pipeline-head .headline { font-size: 56px; }
+  .pipeline-head .subcopy { text-align: right; font-size: 22px; max-width: 520px; }
+  .steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 13px; }
+  .step-card {
+    position: relative; background: rgba(255,253,248,.92); border: 1px solid var(--line, #DCD5C7);
+    border-top: 6px solid var(--teal-2); border-radius: 16px; padding: 16px 14px 16px; min-height: 240px;
+    display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 24px rgba(27,37,34,.05);
+  }
+  .step-card:nth-child(2n) { border-top-color: var(--amber); }
+  .step-card:nth-child(4n) { border-top-color: var(--teal); }
+  .step-no { font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: var(--amber); }
+  .step-short { font-size: 44px; font-weight: 900; color: var(--teal); letter-spacing: .04em; line-height: 1.1; margin-top: 14px; }
+  .step-name { font-size: 21px; font-weight: 800; color: #34423E; margin-top: 8px; }
+  .step-bar { height: 5px; border-radius: 99px; background: rgba(13,79,74,.1); margin-top: 20px; overflow: hidden; }
+  .step-bar span { display: block; height: 100%; width: 64%; background: var(--amber); border-radius: 99px; }
+  .pipeline-stats { display: flex; align-items: stretch; gap: 16px; margin-top: 20px; }
+  .pstat { flex: 1; padding: 15px 20px; border-radius: 14px; background: rgba(13,79,74,.06); border: 1px solid rgba(13,79,74,.1); display: flex; align-items: baseline; gap: 12px; }
+  .pstat b { font-family: Georgia, serif; font-size: 36px; color: var(--amber); line-height: 1; white-space: nowrap; }
+  .pstat span { font-size: 22px; font-weight: 700; color: var(--teal); }
+  .pstat.primary { background: var(--teal); border-color: var(--teal); }
+  .pstat.primary b { color: #F3C58A; }
+  .pstat.primary span { color: #FFFDF8; }
+
+  /* ---------- results ---------- */
+  .results-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: 34px; align-items: stretch; }
+  .selected-card { background: var(--teal); color: #FFFDF8; border-radius: 18px; padding: 18px 22px 20px; }
+  .selected-card .cap { font-size: 16px; letter-spacing: .14em; font-weight: 800; color: #F3C58A; margin-bottom: 7px; }
+  .selected-card .text { font-size: 31px; line-height: 1.4; font-weight: 800; }
+  .title-options { display: grid; gap: 9px; margin-top: 12px; }
+  .title-option { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; background: rgba(255,253,248,.86); border: 1px solid var(--line, #DCD5C7); border-radius: 12px; }
+  .title-option .n { font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--amber); flex: 0 0 auto; padding-top: 2px; }
+  .title-option .body .t { font-size: 21px; line-height: 1.42; font-weight: 700; color: #2F3B37; }
+  .title-option .body .a { font-size: 15px; color: var(--muted); margin-top: 2px; }
+  .promise-line { margin-top: 12px; padding: 11px 15px; border-left: 5px solid var(--amber); background: rgba(251,240,223,.85); border-radius: 0 10px 10px 0; font-size: 21px; line-height: 1.45; font-weight: 700; color: #5B3A20; }
+  .sb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-mini { background: rgba(255,253,248,.9); border: 1px solid var(--line, #DCD5C7); border-radius: 12px; padding: 10px 12px 11px; min-height: 105px; }
+  .sb-mini .h { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; color: var(--amber); letter-spacing: .08em; margin-bottom: 4px; }
+  .sb-mini .h span:last-child { color: var(--muted); font-weight: 600; }
+  .sb-mini .big { font-size: 17px; line-height: 1.34; font-weight: 800; color: var(--teal); white-space: pre-line; }
+  .script-box { margin-top: 11px; background: rgba(255,253,248,.9); border: 1px solid var(--line, #DCD5C7); border-radius: 14px; padding: 12px 16px 13px; }
+  .script-box .cap { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; color: var(--teal); margin-bottom: 5px; letter-spacing: .05em; }
+  .script-box .cap span:last-child { color: var(--muted); font-weight: 600; }
+  .script-box .text { font-size: 20px; line-height: 1.55; color: #34423E; }
+  .script-box .text b { color: var(--teal); }
+
+  /* ---------- video showcase ---------- */
+  .video-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 40px; align-items: center; }
+  .phones { display: flex; justify-content: center; align-items: flex-end; gap: 26px; padding: 4px 0; }
+  .phone-wrap { text-align: center; }
+  .phone {
+    width: 244px; height: 434px; border-radius: 34px; padding: 8px; background: #15201D;
+    box-shadow: 0 22px 44px rgba(13,79,74,.22); position: relative;
+  }
+  .phone:nth-child(1) { transform: rotate(-2deg); }
+  .phone-wrap:nth-child(2) .phone { transform: translateY(-10px); }
+  .phone-wrap:nth-child(3) .phone { transform: rotate(2deg); }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 26px; display: block; }
+  .phone-fallback { width: 100%; height: 100%; border-radius: 26px; background: linear-gradient(160deg, #FAF6EE, #E8E1D2); display: flex; align-items: center; justify-content: center; color: var(--teal); font-size: 22px; font-weight: 800; text-align: center; padding: 20px; }
+  .phone-cap { margin-top: 12px; font-size: 18px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .video-side .big-time { font-family: Georgia, serif; font-size: 96px; line-height: .95; font-weight: 700; color: var(--amber); }
+  .video-side .big-time small { font-size: 30px; margin-left: 6px; color: var(--teal); font-family: inherit; }
+  .video-side .big-label { font-size: 24px; font-weight: 800; color: var(--teal); margin: 4px 0 18px; }
+  .video-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vspec { background: rgba(255,253,248,.9); border: 1px solid var(--line, #DCD5C7); border-radius: 12px; padding: 11px 14px; }
+  .vspec .l { font-size: 15px; color: var(--amber); font-weight: 800; letter-spacing: .1em; margin-bottom: 3px; }
+  .vspec .v { font-size: 21px; font-weight: 800; color: var(--teal); line-height: 1.35; }
+  .real-note { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(13,79,74,.07); font-size: 18px; line-height: 1.5; color: #34423E; font-weight: 600; }
+
+  /* ---------- validation ---------- */
+  .val-grid { display: grid; grid-template-columns: .6fr 1.4fr; gap: 44px; align-items: center; }
+  .score-box { text-align: center; }
+  .score-ring {
+    --score: {{ scene.score }}; width: 258px; height: 258px; margin: 0 auto; border-radius: 50%;
+    background: conic-gradient(var(--amber) calc(var(--score) * 1%), rgba(13,79,74,.12) 0);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .score-ring::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: var(--paper); }
+  .score-inner { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 4px; }
+  .score-inner b { font-family: Georgia, serif; font-size: 108px; line-height: .9; color: var(--teal); font-weight: 700; }
+  .score-inner span { font-family: Georgia, serif; font-size: 28px; color: var(--muted); }
+  .grade-pill { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 999px; background: var(--teal); color: #FFFDF8; font-size: 21px; font-weight: 800; letter-spacing: .04em; }
+  .score-label { margin-top: 10px; font-size: 22px; font-weight: 700; color: var(--muted); }
+  .val-side { display: flex; flex-direction: column; gap: 12px; }
+  .val-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .val-stat { background: rgba(255,253,248,.92); border: 1px solid var(--line, #DCD5C7); border-radius: 13px; padding: 11px 15px 12px; }
+  .val-stat .l { font-size: 15px; font-weight: 800; color: var(--amber); letter-spacing: .1em; margin-bottom: 3px; }
+  .val-stat .v { font-size: 26px; font-weight: 900; color: var(--teal); line-height: 1.2; }
+  .val-stat .s { font-size: 15px; color: var(--muted); margin-top: 3px; }
+  .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 24px; }
+  .dim-item { display: grid; grid-template-columns: 92px 1fr 54px; align-items: center; gap: 9px; }
+  .dim-name { font-size: 18px; font-weight: 800; color: #34423E; white-space: nowrap; }
+  .dim-track { height: 9px; border-radius: 99px; background: rgba(13,79,74,.11); overflow: hidden; }
+  .dim-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--teal), var(--teal-2)); }
+  .dim-score { font-family: Georgia, serif; font-size: 17px; font-weight: 700; color: var(--teal); text-align: right; white-space: nowrap; }
+  .dim-score small { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .val-note { padding: 9px 14px; border-radius: 10px; background: #FBF0DF; color: #6B3F18; font-size: 18px; font-weight: 700; line-height: 1.45; }
+
+  /* ---------- value ---------- */
+  .user-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 4px; }
+  .user-card { background: rgba(255,253,248,.92); border: 1px solid var(--line, #DCD5C7); border-top: 6px solid var(--teal-2); border-radius: 16px; padding: 18px 22px 18px; min-height: 190px; }
+  .user-card:nth-child(2) { border-top-color: var(--amber); }
+  .user-card:nth-child(3) { border-top-color: var(--teal); }
+  .user-no { font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: var(--amber); }
+  .user-title { margin: 8px 0 8px; font-size: 28px; line-height: 1.3; font-weight: 900; color: var(--teal); }
+  .user-desc { font-size: 21px; line-height: 1.55; color: var(--muted); }
+  .value-band { margin-top: 18px; background: var(--teal); border-radius: 18px; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .value-band .big { font-size: 39px; font-weight: 900; color: #FFFDF8; letter-spacing: .01em; line-height: 1.25; }
+  .value-band .big b { color: #F3C58A; }
+  .value-band .road { font-size: 19px; line-height: 1.5; color: rgba(255,253,248,.80); text-align: right; max-width: 700px; }
+
+  /* ---------- outro ---------- */
+  .outro-center { text-align: center; max-width: 1460px; margin: 0 auto; }
+  .outro-center .kicker-pill { background: rgba(255,253,248,.1); color: #F3C58A; font-size: 21px; padding: 9px 20px; }
+  .outro-center h2 { margin: 20px 0 24px; font-size: 86px; line-height: 1.24; font-weight: 900; color: #FFFDF8; letter-spacing: .015em; }
+  .outro-rule { width: 92px; height: 7px; border-radius: 99px; background: var(--amber); margin: 0 auto 24px; }
+  .outro-stamp { display: inline-flex; align-items: center; gap: 14px; padding: 14px 26px 14px 20px; border-radius: 999px; background: var(--amber); color: #FFF9F0; font-size: 26px; font-weight: 900; letter-spacing: .03em; }
+  .outro-stamp .tick { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,249,240,.22); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+  .outro-meta { margin-top: 20px; font-size: 21px; color: rgba(255,253,248,.72); line-height: 1.6; }
+  .outro-disc { margin-top: 8px; font-size: 17px; color: rgba(255,253,248,.5); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="stage {% if scene.kind in ['cover', 'outro'] %}dark{% endif %}">
+  <div class="frame">
+    <div class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark">一</div>
+        <div>
+          <div class="brand-name">一人成军 · 案例复盘</div>
+          <div class="brand-sub">AI 新媒体内容自动化工作台 · 作品实跑</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="kicker-pill">{{ scene.kicker }}</span>
+        <span class="page-no">{{ '%02d' % scene.index }} / 08</span>
+      </div>
+    </div>
+
+    <div class="main">
+      {% if scene.kind == 'cover' %}
+      <div class="cover-grid">
+        <div>
+          <span class="kicker-pill cover-kicker">AI 新媒体内容自动化工作台</span>
+          <h1 class="cover-title">
+            {% for line in scene.headline.split('\n') %}<span class="line {% if loop.last %}amber{% endif %}">{{ line }}</span>{% endfor %}
+          </h1>
+          <p class="cover-sub">不是让 AI 多写几篇稿，而是把一句需求，按固定流程变成可发布的新媒体内容与可验证的结果。</p>
+          <div class="cover-meta">
+            <span class="chip">{{ scene.brand }}</span>
+            <span class="chip">{{ scene.meta }}</span>
+            <span class="chip amber">{{ scene.stamp }}</span>
+          </div>
+        </div>
+        <div class="ticket-wrap">
+          <div class="ring r1"></div><div class="ring r2"></div>
+          <div class="ticket">
+            <div class="ticket-top">
+              <div class="ticket-title">本次运行 · 一次交付</div>
+              <span class="ticket-tag">一键生成</span>
+            </div>
+            <div class="ticket-list">
+              {% for row in [('策略卡','定位 · 主张 · CTA'), ('3 个标题','痛点 / 观点 / 方法'), ('口播脚本','6 段结构 · 45 秒'), ('6 镜分镜','画面大字 + 字幕'), ('9:16 成片','配音 + 字幕 + 画面'), ('16:9 复盘','本视频 · 数据同源'), ('效果验证','质检 + 规格 + 耗时')] %}
+              <div class="ticket-row"><span class="ticket-check">✓</span><span class="ticket-name">{{ row[0] }}</span><span class="ticket-meta">{{ row[1] }}</span></div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% elif scene.kind == 'brief' %}
+      <div class="brief-grid">
+        <div class="brief-left">
+          <div class="eyebrow">01 / INPUT</div>
+          <div class="headline">我们只输入了<br><span class="accent">一句需求</span></div>
+          <p class="subcopy">没有提前写脚本，也没有做分镜。点击一次，剩下的交给固定流程。</p>
+          <div class="click-badge"><b>1</b><span>次点击 · 全部生成</span></div>
+        </div>
+        <div class="field-grid">
+          {% for f in scene.fields %}
+          <div class="field {% if loop.index in [5, 6] %}wide{% endif %}">
+            <div class="label">{{ f.label }}</div>
+            <div class="value">{{ f.value }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% elif scene.kind == 'pipeline' %}
+      <div class="pipeline-head">
+        <div>
+          <div class="eyebrow">02 / PIPELINE</div>
+          <div class="headline">{{ scene.headline }}</div>
+        </div>
+        <p class="subcopy">{{ scene.note }}</p>
+      </div>
+      <div class="steps">
+        {% for step in scene.steps %}
+        <div class="step-card">
+          <div>
+            <div class="step-no">{{ step.no }}</div>
+            <div class="step-short">{{ step.short }}</div>
+            <div class="step-name">{{ step.name }}</div>
+          </div>
+          <div class="step-bar"><span></span></div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="pipeline-stats">
+        <div class="pstat primary"><b>{{ '%.1f' % scene.total_seconds }}s</b><span>本次交付耗时（从需求到可发布成片）</span></div>
+        <div class="pstat"><b>7/7</b><span>步骤状态、耗时与日志可查</span></div>
+        <div class="pstat"><b>1→1</b><span>输入一句需求，输出一套内容资产</span></div>
+      </div>
+
+      {% elif scene.kind == 'results' %}
+      <div class="eyebrow">03 / CONTENT ASSETS</div>
+      <div class="headline" style="margin-bottom: 14px;">{{ scene.headline }}</div>
+      <div class="results-grid">
+        <div>
+          <div class="selected-card">
+            <div class="cap">推荐标题 · 首选角度</div>
+            <div class="text">{{ scene.selected_title }}</div>
+          </div>
+          <div class="title-options">
+            {% for t in scene.titles %}
+            <div class="title-option">
+              <span class="n">0{{ loop.index }}</span>
+              <div class="body"><div class="t">{{ t.text }}</div><div class="a">{{ t.angle }}</div></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="promise-line"><b>单一主张：</b>{{ scene.promise }}</div>
+        </div>
+        <div>
+          <div class="sb-grid">
+            {% for shot in scene.storyboard %}
+            <div class="sb-mini">
+              <div class="h"><span>{{ '%02d' % shot.index }} · {{ shot.label }}</span><span>{{ '%.1f' % shot.seconds }}s</span></div>
+              <div class="big">{{ shot.on_screen_text }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="script-box">
+            <div class="cap"><span>口播脚本 · 6 段</span><span>{{ scene.script_sections | map(attribute='text') | join('') | length }} 字 · CTA【{{ scene.cta_keyword }}】</span></div>
+            <div class="text">
+              <b>钩子：</b>{{ scene.script_sections[0].text }}
+              <b style="margin-left: 8px;">CTA：</b>{{ scene.script_sections[5].text }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% elif scene.kind == 'video' %}
+      <div class="eyebrow">04 / GENERATED VIDEO</div>
+      <div class="headline" style="margin-bottom: 16px;">{{ scene.headline }}</div>
+      <div class="video-grid">
+        <div class="phones">
+          {% for frame in scene.frames %}
+          <div class="phone-wrap">
+            <div class="phone">
+              {% if frame %}<img src="{{ frame }}" alt="content frame">{% else %}<div class="phone-fallback">9:16<br>成片画面</div>{% endif %}
+            </div>
+            <div class="phone-cap">{{ ['01 · 钩子', '04 · 要点 2', '06 · 行动指令'][loop.index0] if loop.index0 < 3 else '镜头' }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="video-side">
+          <div class="big-time">{{ scene.duration_value }}<small>秒</small></div>
+          <div class="big-label">9:16 竖屏内容成片 · 真实渲染</div>
+          <div class="video-specs">
+            {% for s in scene.specs %}
+            <div class="vspec"><div class="l">{{ s.label }}</div><div class="v">{{ s.value }}</div></div>
+            {% endfor %}
+          </div>
+          <div class="real-note">{{ scene.footer }}</div>
+        </div>
+      </div>
+
+      {% elif scene.kind == 'validation' %}
+      <div class="eyebrow">05 / VALIDATION</div>
+      <div class="headline" style="margin-bottom: 14px;">{{ scene.headline }}</div>
+      <div class="val-grid">
+        <div class="score-box">
+          <div class="score-ring"><div class="score-inner"><b>{{ scene.score }}</b><span>/100</span></div></div>
+          <div><span class="grade-pill">{{ scene.grade }}</span></div>
+          <div class="score-label">8 维内容质检 · 规则可追溯</div>
+        </div>
+        <div class="val-side">
+          <div class="val-stats">
+            <div class="val-stat"><div class="l">内容规格检查</div><div class="v">{{ scene.specs_passed }}/{{ scene.specs_total }} 通过</div><div class="s">分辨率 · 时长 · 镜头 · 字幕</div></div>
+            <div class="val-stat"><div class="l">交付耗时</div><div class="v">{{ '%.1f' % scene.delivery_seconds }} 秒</div><div class="s">从输入需求到可发布成片</div></div>
+            <div class="val-stat"><div class="l">对照人工基线</div><div class="v">节省 {{ '%.1f' % scene.saved_percent }}%</div><div class="s">{{ '%.0f' % scene.manual_minutes }} 分钟/条（示例基线）</div></div>
+          </div>
+          <div class="dims">
+            {% for d in scene.dimensions %}
+            <div class="dim-item">
+              <div class="dim-name">{{ d.label }}</div>
+              <div class="dim-track"><div class="dim-fill" style="width: {{ (d.score / d.max * 100) | round(1) }}%;"></div></div>
+              <div class="dim-score">{{ d.score }}<small>/{{ d.max }}</small></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="val-note">{{ scene.note }}</div>
+        </div>
+      </div>
+
+      {% elif scene.kind == 'value' %}
+      <div class="eyebrow">06 / WHO IT SERVES</div>
+      <div class="headline" style="margin-bottom: 16px;">{{ scene.headline }}</div>
+      <div class="user-grid">
+        {% for u in scene.users %}
+        <div class="user-card">
+          <div class="user-no">{{ u.no }}</div>
+          <div class="user-title">{{ u.title }}</div>
+          <div class="user-desc">{{ u.desc }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="value-band">
+        <div class="big">1 个人 = <b>策划 + 编导 + 剪辑助理</b></div>
+        <div class="road">{{ scene.roadmap }}</div>
+      </div>
+
+      {% elif scene.kind == 'outro' %}
+      <div class="outro-center">
+        <span class="kicker-pill">ONE PERSON · ONE PIPELINE</span>
+        <h2>{% for line in scene.headline.split('\n') %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</h2>
+        <div class="outro-rule"></div>
+        <div class="outro-stamp"><span class="tick">✓</span>{{ scene.stamp }}</div>
+        <div class="outro-meta">{{ scene.brand }} · 一人成军 AI 新媒体内容自动化工作台</div>
+        <div class="outro-disc">{{ scene.disclaimer }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="bottom">
+      <div class="caption-label">旁白字幕</div>
+      <div class="caption">{{ scene.narration }}</div>
+      <div class="progress">
+        <div class="dots">
+          {% for i in range(8) %}
+          <span class="dot {% if i + 1 == scene.index %}on{% endif %}"></span>
+          {% endfor %}
+        </div>
+        <span class="progress-note">本视频由「一人成军」自动生成 · 数据与 PPT / 报告同源</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

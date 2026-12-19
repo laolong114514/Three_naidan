@@ -1,0 +1,180 @@
+{
+  "generated_at": "2026-12-19T12:08:53+08:00",
+  "total": 95,
+  "max_total": 100,
+  "grade": "A（优秀）",
+  "passed": true,
+  "target_met": true,
+  "vetoed": false,
+  "compliance_flags": [],
+  "dimensions": [
+    {
+      "key": "hook",
+      "label": "钩子力",
+      "score": 14,
+      "max": 15,
+      "evidence": "前 3 秒钩子：“发了 100 条内容，还是没有客户？”；问句/感叹句开场、含具体数字、首句未点名受众"
+    },
+    {
+      "key": "audience",
+      "label": "受众匹配",
+      "score": 14,
+      "max": 15,
+      "evidence": "首 10 秒出现“中小企业老板”与痛点语境；点名了受众，复述了痛点场景。"
+    },
+    {
+      "key": "structure",
+      "label": "结构完整",
+      "score": 15,
+      "max": 15,
+      "evidence": "6 段齐全：钩子→痛点→3 个要点→证据+CTA；CTA 含行动关键词。"
+    },
+    {
+      "key": "single_promise",
+      "label": "单一主张",
+      "score": 12,
+      "max": 15,
+      "evidence": "一个主张贯穿 3 个要点，并用资料名收口；缺少具名案例或数据证据（后续可补）。"
+    },
+    {
+      "key": "actionability",
+      "label": "可执行性",
+      "score": 15,
+      "max": 15,
+      "evidence": "检出 10 个具体动作词（第一、第二、第三、先定），3 个要点均给出可执行做法。"
+    },
+    {
+      "key": "cta",
+      "label": "CTA 与承接",
+      "score": 10,
+      "max": 10,
+      "evidence": "结尾行动指令：“我们把这套方法做成了一张自检表。评论区或私信回复【自检】，领取《企业新媒体获客自检表》”；关键词【自检】与资料名匹配。"
+    },
+    {
+      "key": "platform_fit",
+      "label": "平台适配",
+      "score": 10,
+      "max": 10,
+      "evidence": "成片约 42.4s、6 镜竖屏；推荐标题 23 字；适配 视频号/小红书。"
+    },
+    {
+      "key": "compliance",
+      "label": "合规与品牌",
+      "score": 5,
+      "max": 5,
+      "evidence": "未检出绝对化承诺与禁用词；语气符合 Brief 设定，未编造客户或数据。"
+    }
+  ],
+  "highlights": [
+    "6 段结构完整，3 个要点都落到具体动作；CTA 明确引导【自检】并指向《企业新媒体获客自检表》。",
+    "成片约 42.4s、6 镜竖屏，匹配 视频号、小红书 的短视频节奏。",
+    "未检出绝对化承诺；演示数据与真实发布边界已在报告与成片中注明。"
+  ],
+  "improvements": [
+    "首句可点名目标受众，或在数字之外加入更具体的利益点，让钩子更贴近 ICP。",
+    "在前 10 秒同时点名“角色 + 场景”，例如“30–200 人企业的市场负责人”。",
+    "补充一条可验证的证据（真实案例片段、前后对比或第三方数据），增强主张的可信度。"
+  ],
+  "specs": {
+    "passed": true,
+    "passed_count": 11,
+    "total_count": 11,
+    "checks": [
+      {
+        "key": "content_exists",
+        "label": "9:16 内容成片存在",
+        "passed": true,
+        "detail": "content_video_9x16.mp4（1.41 MB）"
+      },
+      {
+        "key": "content_resolution",
+        "label": "内容成片为 1080×1920",
+        "passed": true,
+        "detail": "1080×1920"
+      },
+      {
+        "key": "content_duration",
+        "label": "内容成片时长在区间内",
+        "passed": true,
+        "detail": "42.40s（要求 40–54s）"
+      },
+      {
+        "key": "content_audio",
+        "label": "内容成片有音轨或已标记静音回退",
+        "passed": true,
+        "detail": "has_audio=True; tts=edge"
+      },
+      {
+        "key": "content_scenes",
+        "label": "内容成片为 6 镜并与分镜一致",
+        "passed": true,
+        "detail": "storyboard=6, video=6"
+      },
+      {
+        "key": "subtitles",
+        "label": "字幕文件完整且含 CTA 关键词",
+        "passed": true,
+        "detail": "subtitles_content.srt，6 条"
+      },
+      {
+        "key": "recap_exists",
+        "label": "16:9 复盘视频存在",
+        "passed": true,
+        "detail": "demo_video_16x9.mp4（5.91 MB）"
+      },
+      {
+        "key": "recap_resolution",
+        "label": "复盘视频为 1920×1080",
+        "passed": true,
+        "detail": "1920×1080"
+      },
+      {
+        "key": "recap_duration",
+        "label": "复盘视频时长在 2:45–2:55",
+        "passed": true,
+        "detail": "2:49.1（要求 165–175s）"
+      },
+      {
+        "key": "recap_audio",
+        "label": "复盘视频有音轨或已标记静音回退",
+        "passed": true,
+        "detail": "has_audio=True; tts=edge"
+      },
+      {
+        "key": "recap_scenes",
+        "label": "复盘视频为 8 个场景",
+        "passed": true,
+        "detail": "scenes=8"
+      }
+    ]
+  },
+  "efficiency": {
+    "actual_seconds": 34.24,
+    "total_seconds": 86.15,
+    "actual_minutes": 0.57,
+    "manual_minutes": 90.0,
+    "manual_seconds": 5400.0,
+    "saved_percent": 99.4,
+    "speedup_x": 157.7,
+    "quality_score": 95,
+    "manual_quality": 72.0,
+    "quality_delta": 23.0,
+    "baseline_is_example": true,
+    "baseline_note": "示例基线：1 名运营手动完成同规格 45 秒内容视频的策划、脚本、分镜、配音与剪辑所需时间与质量估算；请在试点中替换为企业实测值。",
+    "scope_note": "交付耗时 = 从输入需求到 9:16 内容成片与验证就绪；不含可选 16:9 复盘视频的生成时间。"
+  },
+  "post_publish": {
+    "status": "pending",
+    "window": "发布后 7 天回填",
+    "metrics": {
+      "曝光量": null,
+      "完播率": null,
+      "互动率": null,
+      "咨询数": null,
+      "有效线索数": null
+    },
+    "note": "MVP 未接入真实平台发布与追踪；以上字段留空，待试点发布后回填，不以模拟数据替代。"
+  },
+  "disclaimer": "演示案例为虚构 Brief；数据来自本产品真实运行；外部发布与真实转化未在本 MVP 中验证。",
+  "method_version": "rubric-v1"
+}

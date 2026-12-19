@@ -1,0 +1,417 @@
+[
+  {
+    "scene_id": "r1",
+    "index": 1,
+    "kind": "cover",
+    "kicker": "AI 新媒体内容自动化工作台",
+    "headline": "一句话需求，\n能跑出什么？",
+    "brand": "天一 · 合作企业服务",
+    "product": "企业新媒体获客陪跑",
+    "meta": "视频号 · 小红书 · 45 秒成片 · 1 人完成",
+    "stamp": "本视频由本产品一键生成",
+    "narration": "做一条能发的新媒体短视频，通常要多久？策划、写稿、分镜、配音、剪辑，一圈下来，半天就过去了。",
+    "seconds": 12.14,
+    "audio_path": "audio\\recap_r1.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r2",
+    "index": 2,
+    "kind": "brief",
+    "kicker": "01 / 输入需求",
+    "headline": "我们只输入了一句需求",
+    "fields": [
+      {
+        "label": "品牌 / 主体",
+        "value": "天一 · 合作企业服务"
+      },
+      {
+        "label": "目标受众",
+        "value": "30–200 人规模的中小企业创始人、市场负责人"
+      },
+      {
+        "label": "转化目标",
+        "value": "让目标客户领取《企业新媒体获客自检表》，并预约一次诊断"
+      },
+      {
+        "label": "平台 / 时长",
+        "value": "视频号 · 小红书 · 45 秒"
+      },
+      {
+        "label": "核心卖点",
+        "value": "不靠日更堆量，先修通“内容→线索”链路 / 用 AI + 固定流程降低内容生产成本 / 用可追踪 CTA 看清哪篇内容带来咨询"
+      },
+      {
+        "label": "行动指令",
+        "value": "评论区或私信回复【自检】，领取《企业新媒体获客自检表》"
+      }
+    ],
+    "narration": "这次我们只输入了一句需求：品牌、目标受众、转化目标、三个核心卖点，还有一个行动指令。没有提前写脚本，也没有做分镜，直接点一次生成。所有的策划、文案和画面，都交给产品里的固定流程。",
+    "seconds": 20.85,
+    "audio_path": "audio\\recap_r2.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r3",
+    "index": 3,
+    "kind": "pipeline",
+    "kicker": "02 / 固定流程",
+    "headline": "7 步固定流程，不是让 AI 自由发挥",
+    "steps": [
+      {
+        "no": "01",
+        "name": "需求解析",
+        "short": "解析"
+      },
+      {
+        "no": "02",
+        "name": "选题策划",
+        "short": "选题"
+      },
+      {
+        "no": "03",
+        "name": "脚本生成",
+        "short": "脚本"
+      },
+      {
+        "no": "04",
+        "name": "分镜设计",
+        "short": "分镜"
+      },
+      {
+        "no": "05",
+        "name": "配音字幕",
+        "short": "配音"
+      },
+      {
+        "no": "06",
+        "name": "视频渲染",
+        "short": "成片"
+      },
+      {
+        "no": "07",
+        "name": "效果验证",
+        "short": "验证"
+      }
+    ],
+    "total_seconds": 34.2,
+    "note": "每一步都有状态、耗时与日志；结果可复现",
+    "narration": "产品没有让 AI 自由发挥，而是按固定的七步流程交付：需求解析、选题策划、脚本生成、分镜设计、配音字幕、视频渲染，最后做效果验证。每一步都有状态、耗时和日志，出了问题能定位，结果也能复现。不是黑盒，而是一条可检查的生产线。",
+    "seconds": 26.3,
+    "audio_path": "audio\\recap_r3.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r4",
+    "index": 4,
+    "kind": "results",
+    "kicker": "03 / 内容资产",
+    "headline": "策略、标题、脚本、分镜，一次交付",
+    "selected_title": "中小企业老板：发了 100 条内容，还是没有客户？",
+    "titles": [
+      {
+        "text": "中小企业老板：发了 100 条内容，还是没有客户？",
+        "angle": "痛点直击",
+        "note": "点名受众 + 问句钩子，适合信息流首屏"
+      },
+      {
+        "text": "别再堆内容了：先修通内容到线索的链路",
+        "angle": "观点反转",
+        "note": "反常识开场，适合建立专业感"
+      },
+      {
+        "text": "一篇内容只留一个动作，中小企业老板也能把内容变成获客入口",
+        "angle": "方法清单",
+        "note": "给出可执行动作，适合清单型内容"
+      }
+    ],
+    "promise": "先修通从内容到线索的链路，再放大内容数量",
+    "cta_keyword": "自检",
+    "asset_name": "《企业新媒体获客自检表》",
+    "script_sections": [
+      {
+        "key": "hook",
+        "label": "钩子",
+        "target_seconds": 3.5,
+        "text": "发了 100 条内容，还是没有客户？"
+      },
+      {
+        "key": "pain",
+        "label": "痛点",
+        "target_seconds": 8.0,
+        "text": "很多中小企业老板，内容没少发，咨询却没来。问题不在流量，在链路。"
+      },
+      {
+        "key": "point_1",
+        "label": "要点 1",
+        "target_seconds": 8.0,
+        "text": "第一，先定一个受众，不贪所有人。只讲中小企业老板最疼的一个场景。"
+      },
+      {
+        "key": "point_2",
+        "label": "要点 2",
+        "target_seconds": 8.5,
+        "text": "第二，一篇内容只留一个动作：回复【自检】领自检表，或预约诊断，别让用户做选择题。"
+      },
+      {
+        "key": "point_3",
+        "label": "要点 3",
+        "target_seconds": 7.5,
+        "text": "第三，每条内容都带一个追踪码，看清哪篇真的带来了咨询。"
+      },
+      {
+        "key": "cta",
+        "label": "证据 + CTA",
+        "target_seconds": 10.0,
+        "text": "我们把这套方法做成了一张自检表。评论区或私信回复【自检】，领取《企业新媒体获客自检表》"
+      }
+    ],
+    "storyboard": [
+      {
+        "scene_id": "s1",
+        "index": 1,
+        "label": "钩子",
+        "kind": "hook",
+        "section_key": "hook",
+        "on_screen_text": "发了 100 条内容，\n还是没有客户？",
+        "subline": "问题不在流量，在链路",
+        "planned_seconds": 3.5,
+        "seconds": 3.52,
+        "narration": "发了 100 条内容，还是没有客户？",
+        "audio_path": "audio\\content_s1.mp3",
+        "tts_provider": "edge"
+      },
+      {
+        "scene_id": "s2",
+        "index": 2,
+        "label": "痛点",
+        "kind": "pain",
+        "section_key": "pain",
+        "on_screen_text": "问题不在流量\n在链路",
+        "subline": "内容没接上数据链路 · 线索没接上跟进责任",
+        "planned_seconds": 8.0,
+        "seconds": 7.55,
+        "narration": "很多中小企业老板，内容没少发，咨询却没来。问题不在流量，在链路。",
+        "audio_path": "audio\\content_s2.mp3",
+        "tts_provider": "edge"
+      },
+      {
+        "scene_id": "s3",
+        "index": 3,
+        "label": "要点 1",
+        "kind": "point",
+        "section_key": "point_1",
+        "on_screen_text": "先定一个受众\n不贪所有人",
+        "subline": "只讲中小企业老板最疼的一个场景",
+        "planned_seconds": 8.0,
+        "seconds": 7.22,
+        "narration": "第一，先定一个受众，不贪所有人。只讲中小企业老板最疼的一个场景。",
+        "audio_path": "audio\\content_s3.mp3",
+        "tts_provider": "edge"
+      },
+      {
+        "scene_id": "s4",
+        "index": 4,
+        "label": "要点 2",
+        "kind": "point",
+        "section_key": "point_2",
+        "on_screen_text": "一篇内容\n只留一个动作",
+        "subline": "回复【自检】领自检表，或预约诊断",
+        "planned_seconds": 8.5,
+        "seconds": 8.8,
+        "narration": "第二，一篇内容只留一个动作：回复【自检】领自检表，或预约诊断，别让用户做选择题。",
+        "audio_path": "audio\\content_s4.mp3",
+        "tts_provider": "edge"
+      },
+      {
+        "scene_id": "s5",
+        "index": 5,
+        "label": "要点 3",
+        "kind": "point",
+        "section_key": "point_3",
+        "on_screen_text": "每条内容\n带一个追踪码",
+        "subline": "看清哪篇内容真的带来咨询",
+        "planned_seconds": 7.5,
+        "seconds": 5.99,
+        "narration": "第三，每条内容都带一个追踪码，看清哪篇真的带来了咨询。",
+        "audio_path": "audio\\content_s5.mp3",
+        "tts_provider": "edge"
+      },
+      {
+        "scene_id": "s6",
+        "index": 6,
+        "label": "证据 + CTA",
+        "kind": "cta",
+        "section_key": "cta",
+        "on_screen_text": "回复【自检】\n领取《企业新媒体获客自检表》",
+        "subline": "评论区或私信回复即可领取",
+        "planned_seconds": 10.0,
+        "seconds": 9.31,
+        "narration": "我们把这套方法做成了一张自检表。评论区或私信回复【自检】，领取《企业新媒体获客自检表》",
+        "audio_path": "audio\\content_s6.mp3",
+        "tts_provider": "edge"
+      }
+    ],
+    "narration": "先看内容资产：一个核心主张，三个不同角度的标题，一篇六段式口播稿，还有六个镜头的分镜表。推荐标题是：中小企业老板：发了 100 条内容，还是没有客户？。钩子、痛点、三个要点和行动指令，全部对齐同一个目标：让对的人看完之后，知道下一步做什么。这些不是散落的文案，而是同一套策略下的可拍脚本。",
+    "seconds": 31.67,
+    "audio_path": "audio\\recap_r4.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r5",
+    "index": 5,
+    "kind": "video",
+    "kicker": "04 / 内容成片",
+    "headline": "同一次运行，生成 9:16 竖屏成片",
+    "frames": [
+      "scenes/content_s1.png",
+      "scenes/content_s3.png",
+      "scenes/content_s6.png"
+    ],
+    "duration_value": "42.4",
+    "specs": [
+      {
+        "label": "时长",
+        "value": "42.4 秒"
+      },
+      {
+        "label": "画面",
+        "value": "1080 × 1920"
+      },
+      {
+        "label": "镜头",
+        "value": "6 镜"
+      },
+      {
+        "label": "包装",
+        "value": "配音 + 字幕 + 屏幕大字"
+      }
+    ],
+    "footer": "画面来自本次真实生成的 content_video_9x16.mp4",
+    "narration": "同一次运行，直接生成了九比十六的竖屏内容成片：六个镜头，配音、字幕和屏幕大字全部自动完成，时长大约42秒。这不是演示动画，而是产品真实渲染出来的成片。画面风格沿用同一套品牌模板，改一行需求，重新跑一次，就能换一个选题。",
+    "seconds": 25.63,
+    "audio_path": "audio\\recap_r5.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r6",
+    "index": 6,
+    "kind": "validation",
+    "kicker": "05 / 效果验证",
+    "headline": "不是“看起来不错”，而是有据可查",
+    "score": 95,
+    "grade": "A（优秀）",
+    "dimensions": [
+      {
+        "key": "hook",
+        "label": "钩子力",
+        "score": 14,
+        "max": 15,
+        "evidence": "前 3 秒钩子：“发了 100 条内容，还是没有客户？”；问句/感叹句开场、含具体数字、首句未点名受众"
+      },
+      {
+        "key": "audience",
+        "label": "受众匹配",
+        "score": 14,
+        "max": 15,
+        "evidence": "首 10 秒出现“中小企业老板”与痛点语境；点名了受众，复述了痛点场景。"
+      },
+      {
+        "key": "structure",
+        "label": "结构完整",
+        "score": 15,
+        "max": 15,
+        "evidence": "6 段齐全：钩子→痛点→3 个要点→证据+CTA；CTA 含行动关键词。"
+      },
+      {
+        "key": "single_promise",
+        "label": "单一主张",
+        "score": 12,
+        "max": 15,
+        "evidence": "一个主张贯穿 3 个要点，并用资料名收口；缺少具名案例或数据证据（后续可补）。"
+      },
+      {
+        "key": "actionability",
+        "label": "可执行性",
+        "score": 15,
+        "max": 15,
+        "evidence": "检出 10 个具体动作词（第一、第二、第三、先定），3 个要点均给出可执行做法。"
+      },
+      {
+        "key": "cta",
+        "label": "CTA 与承接",
+        "score": 10,
+        "max": 10,
+        "evidence": "结尾行动指令：“我们把这套方法做成了一张自检表。评论区或私信回复【自检】，领取《企业新媒体获客自检表》”；关键词【自检】与资料名匹配。"
+      },
+      {
+        "key": "platform_fit",
+        "label": "平台适配",
+        "score": 10,
+        "max": 10,
+        "evidence": "成片约 42.4s、6 镜竖屏；推荐标题 23 字；适配 视频号/小红书。"
+      },
+      {
+        "key": "compliance",
+        "label": "合规与品牌",
+        "score": 5,
+        "max": 5,
+        "evidence": "未检出绝对化承诺与禁用词；语气符合 Brief 设定，未编造客户或数据。"
+      }
+    ],
+    "specs_passed": 6,
+    "specs_total": 6,
+    "delivery_seconds": 34.2,
+    "manual_minutes": 90.0,
+    "saved_percent": 99.4,
+    "note": "真实发布后的完播与咨询，留到发布后 7 天回填",
+    "narration": "最后看效果验证：质检总分95分，八个维度都有证据；内容成片的6项规格检查全部通过。从输入需求到可发布成片，实际交付耗时34.2秒；按示例基线90分钟计算，节省了99.4%。当然，真实发布后的完播和咨询数据，我们留到发布后七天再回填。",
+    "seconds": 28.36,
+    "audio_path": "audio\\recap_r6.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r7",
+    "index": 7,
+    "kind": "value",
+    "kicker": "06 / 为谁而做",
+    "headline": "一个人，也能交付一支内容团队的工作",
+    "users": [
+      {
+        "no": "01",
+        "title": "中小企业创始人 / 市场负责人",
+        "desc": "没有内容团队，却必须持续获客"
+      },
+      {
+        "no": "02",
+        "title": "代运营 / 咨询 / 培训团队",
+        "desc": "交付量大，策划与剪辑产能卡脖子"
+      },
+      {
+        "no": "03",
+        "title": "天一及合作企业的市场部",
+        "desc": "需要可复制的标准流程与验证口径"
+      }
+    ],
+    "line": "1 个人 = 策划 + 编导 + 剪辑助理",
+    "roadmap": "3 个月真实发布回填  →  多账号与行业模板  →  合作企业白标 / API",
+    "narration": "它适合没有内容团队的中小企业，也适合代运营和咨询团队。一个人，加上一套固定流程，就能完成从策划到成片的交付。",
+    "seconds": 13.12,
+    "audio_path": "audio\\recap_r7.mp3",
+    "tts_provider": "edge"
+  },
+  {
+    "scene_id": "r8",
+    "index": 8,
+    "kind": "outro",
+    "kicker": "一人成军",
+    "headline": "先让一条内容跑通全链路，\n再让一百条内容复制它。",
+    "stamp": "本视频由本产品一键生成",
+    "brand": "天一 · 合作企业服务",
+    "disclaimer": "演示案例为虚构 Brief；数据来自本产品真实运行；外部发布与真实转化未在本 MVP 中验证。",
+    "narration": "这就是一人成军。先让一条内容跑通全链路，再让一百条内容复制它。本视频由本产品一键生成。",
+    "seconds": 11.06,
+    "audio_path": "audio\\recap_r8.mp3",
+    "tts_provider": "edge"
+  }
+]

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, initial-scale=1">
+<title>{{ scene.scene_id }} · 9:16 内容成片</title>
+<style>
+  :root {
+    --paper: {{ brand.colors.paper or '#F4F0E6' }};
+    --card: {{ brand.colors.card or '#FFFDF8' }};
+    --teal: {{ brand.colors.teal or '#0D4F4A' }};
+    --teal-2: {{ brand.colors.teal_2 or '#1A7F76' }};
+    --amber: {{ brand.colors.amber or '#C96A1B' }};
+    --ink: {{ brand.colors.ink or '#1B2522' }};
+    --muted: {{ brand.colors.muted or '#5F6B66' }};
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden; background: var(--paper);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background:
+      radial-gradient(circle at 96% 4%, rgba(201,106,27,.22), transparent 30%),
+      radial-gradient(circle at 0% 96%, rgba(26,127,118,.18), transparent 34%),
+      linear-gradient(165deg, #FAF6EE 0%, var(--paper) 46%, #EEE9DC 100%);
+  }
+  .stage::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(13,79,74,.14) 1.6px, transparent 1.6px);
+    background-size: 36px 36px; opacity: .48;
+  }
+  .ghost {
+    position: absolute; right: -12px; top: 138px; z-index: 0;
+    font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+    font-size: 390px; line-height: .85; color: rgba(13,79,74,.065); letter-spacing: -0.04em;
+    user-select: none;
+  }
+  .frame {
+    position: relative; z-index: 2; width: 1080px; height: 1920px;
+    padding: 58px 64px 46px; display: flex; flex-direction: column;
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .brand-row { display: flex; align-items: center; gap: 16px; }
+  .brand-mark {
+    width: 58px; height: 58px; border-radius: 16px; background: var(--teal);
+    color: #FFFDF8; display: flex; align-items: center; justify-content: center;
+    font-size: 25px; font-weight: 900; letter-spacing: .02em; flex: 0 0 auto;
+  }
+  .brand-text .name { font-size: 27px; font-weight: 800; color: var(--teal); line-height: 1.2; }
+  .brand-text .sub { margin-top: 5px; font-size: 20px; color: var(--muted); letter-spacing: .04em; }
+  .top-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+    background: rgba(13,79,74,.08); color: var(--teal); font-size: 21px; font-weight: 700; letter-spacing: .03em;
+    white-space: nowrap;
+  }
+  .pill.amber { background: var(--amber); color: #FFF9F0; }
+  .demo-note { font-size: 18px; color: var(--muted); letter-spacing: .05em; }
+
+  .main {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    padding: 34px 0 18px; position: relative; z-index: 2;
+  }
+  .scene-meta { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+  .scene-label {
+    display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 10px;
+    background: var(--amber); color: #FFF9F0; font-size: 24px; font-weight: 800; letter-spacing: .08em;
+  }
+  .scene-label.teal { background: var(--teal); }
+  .scene-sub { font-size: 22px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+  .accent-rule { width: 88px; height: 8px; border-radius: 99px; background: var(--amber); margin-bottom: 24px; }
+
+  .headline-wrap { position: relative; }
+  .headline {
+    font-weight: 900; line-height: 1.18; letter-spacing: .005em; color: var(--teal);
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .headline span { display: block; }
+  .headline .accent { color: var(--amber); }
+  .headline .underlined { position: relative; display: inline-block; }
+  .headline .underlined::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 14px;
+    background: rgba(201,106,27,.22); z-index: -1; border-radius: 8px;
+  }
+  .fs-xl { font-size: 112px; }
+  .fs-lg { font-size: 98px; }
+  .fs-md { font-size: 84px; }
+  .fs-sm { font-size: 66px; }
+  .fs-xs { font-size: 56px; }
+  .kind-cta .cta-line1 { display: block; font-size: 104px; line-height: 1.12; color: var(--teal); font-weight: 900; }
+  .kind-cta .cta-line2 { display: block; margin-top: 20px; font-size: 64px; line-height: 1.3; color: var(--amber); font-weight: 900; }
+
+  .subline {
+    display: inline-flex; align-items: flex-start; gap: 14px; align-self: flex-start;
+    margin-top: 42px; padding: 18px 24px; border-radius: 16px;
+    background: rgba(255,253,248,.82); border: 2px solid rgba(13,79,74,.12);
+    border-left: 8px solid var(--amber);
+    font-size: 32px; line-height: 1.45; font-weight: 700; color: #34423E; max-width: 930px;
+  }
+  .subline .arrow { color: var(--amber); font-family: Georgia, serif; font-weight: 700; font-size: 30px; line-height: 1.5; }
+  .kind-hook .subline, .kind-cta .subline { border-left-color: var(--amber); }
+
+  .kpi-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .kpi-chip {
+    padding: 12px 18px; border-radius: 12px; background: rgba(13,79,74,.07);
+    color: var(--teal); font-size: 24px; font-weight: 700; letter-spacing: .02em;
+  }
+  .kpi-chip b { color: var(--amber); margin-right: 6px; }
+
+  .bottom { margin-top: auto; position: relative; z-index: 2; }
+  .caption-label {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    font-size: 20px; font-weight: 800; color: var(--amber); letter-spacing: .14em;
+  }
+  .caption-label::before { content: ""; width: 26px; height: 4px; border-radius: 4px; background: var(--amber); }
+  .caption {
+    background: var(--teal); color: #FFFDF8; border-radius: 22px; padding: 24px 30px 26px 34px;
+    font-size: 37px; line-height: 1.56; font-weight: 600; letter-spacing: .015em;
+    box-shadow: 0 16px 42px rgba(13,79,74,.18);
+    border-left: 8px solid var(--amber);
+  }
+  .progress-row { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
+  .dots { display: flex; flex: 1; gap: 9px; }
+  .dot { flex: 1; height: 8px; border-radius: 999px; background: rgba(13,79,74,.14); }
+  .dot.on { background: var(--amber); }
+  .page-no { font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 700; color: var(--teal); letter-spacing: .04em; white-space: nowrap; }
+  .footnote { margin-top: 14px; display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); letter-spacing: .03em; }
+  .footnote b { color: var(--teal); font-weight: 800; }
+</style>
+</head>
+<body>
+{% set lines = scene.on_screen_text.split('\n') %}
+{% set max_line = lines | map('length') | max %}
+{% if scene.kind == 'cta' %}
+  {% set size_class = 'fs-sm' %}
+{% elif max_line <= 8 %}
+  {% set size_class = 'fs-xl' %}
+{% elif max_line <= 10 %}
+  {% set size_class = 'fs-lg' %}
+{% elif max_line <= 12 %}
+  {% set size_class = 'fs-md' %}
+{% elif max_line <= 15 %}
+  {% set size_class = 'fs-sm' %}
+{% else %}
+  {% set size_class = 'fs-xs' %}
+{% endif %}
+<div class="stage kind-{{ scene.kind }}">
+  <div class="ghost">0{{ scene.index }}</div>
+  <div class="frame">
+    <div class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark">一</div>
+        <div class="brand-text">
+          <div class="name">一人成军 · AI 内容成片</div>
+          <div class="sub">{{ scene.brand }} · {{ scene.platforms }}</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="pill">9:16 竖屏 · {{ scene.total }} 镜</span>
+        <span class="demo-note">演示数据 · 内容由产品自动生成</span>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="scene-meta">
+        {% if scene.kind == 'hook' %}
+          <span class="scene-label">钩子 · 前 3 秒</span><span class="scene-sub">先让人停下来</span>
+        {% elif scene.kind == 'pain' %}
+          <span class="scene-label teal">痛点 · 为什么没客户</span><span class="scene-sub">把问题说透</span>
+        {% elif scene.kind == 'point' %}
+          <span class="scene-label">要点 {{ scene.index - 2 }} / 3</span><span class="scene-sub">{{ scene.label }}</span>
+        {% else %}
+          <span class="scene-label">行动指令 · CTA</span><span class="scene-sub">只留一个动作</span>
+        {% endif %}
+      </div>
+      <div class="accent-rule"></div>
+
+      <div class="headline-wrap">
+        {% if scene.kind == 'cta' %}
+          <div class="headline kind-cta">
+            <span class="cta-line1">回复【{{ scene.keyword }}】</span>
+            <span class="cta-line2">领取{{ scene.asset_name }}</span>
+          </div>
+        {% else %}
+          <div class="headline {{ size_class }}">
+            {% for line in lines %}
+              <span class="{% if loop.last and scene.kind in ['hook', 'pain', 'point'] %}accent{% endif %}">{{ line }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if scene.subline %}
+        <div class="subline"><span class="arrow">→</span><span>{{ scene.subline }}</span></div>
+      {% endif %}
+
+      {% if scene.kind == 'cta' %}
+        <div class="kpi-row">
+          <span class="kpi-chip"><b>关键词</b>{{ scene.keyword }}</span>
+          <span class="kpi-chip"><b>资料</b>{{ scene.asset_name }}</span>
+          <span class="kpi-chip"><b>动作</b>评论区 / 私信回复</span>
+        </div>
+      {% elif scene.kind == 'point' %}
+        <div class="kpi-row">
+          <span class="kpi-chip"><b>本镜任务</b>给出一个立刻能做的动作</span>
+          <span class="kpi-chip"><b>时长</b>约 {{ '%.1f' % scene.seconds }} 秒</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="bottom">
+      <div class="caption-label">口播字幕</div>
+      <div class="caption">{{ scene.narration }}</div>
+      <div class="progress-row">
+        <div class="dots">
+          {% for i in range(scene.total) %}
+            <span class="dot {% if i + 1 == scene.index %}on{% endif %}"></span>
+          {% endfor %}
+        </div>
+        <span class="page-no">{{ '%02d' % scene.index }} / {{ '%02d' % scene.total }}</span>
+      </div>
+      <div class="footnote">
+        <span><b>一人成军</b> · AI 新媒体内容自动化工作台</span>
+        <span>不是让 AI 多写几篇稿，而是让每篇内容带着线索回来</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

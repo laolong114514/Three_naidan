@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} · AI 新媒体内容自动化工作台</title>
+  <meta name="description" content="一人成军：输入一句需求，按固定 7 步流程一键生成新媒体内容成片、复盘视频与验证报告。">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" data-nav="home" aria-label="返回首页">
+        <span class="brand-mark">一</span>
+        <span class="brand-copy">
+          <strong>一人成军</strong>
+          <small>AI 新媒体内容自动化工作台</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-btn" data-nav="home">新建任务</button>
+        <button type="button" class="nav-btn" data-nav="history">历史运行</button>
+        <button type="button" class="nav-btn nav-example" id="navExample">示例结果</button>
+      </nav>
+      <div class="top-status" title="运行模式">
+        <span class="status-dot"></span>
+        <span id="modeSummary">本地运行 · 可离线</span>
+        <span class="version-pill">v{{ version }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="view" class="shell view" aria-live="polite"></main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>一人成军</strong> · 先让一条内容跑通全链路，再让一百条内容复制它。</div>
+      <div class="footer-meta">Hackathon MVP · 演示数据 · 外部平台发布与真实转化未在 MVP 中验证</div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

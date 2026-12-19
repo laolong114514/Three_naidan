@@ -1,0 +1,98 @@
+app:
+  name: "一人成军"
+  tagline: "AI 新媒体内容自动化工作台"
+  version: "0.1.0"
+  host: "127.0.0.1"
+  port: 5050
+  debug: false
+
+paths:
+  data_dir: "data/runs"
+  example_dir: "examples/demo_run"
+  docs_dir: "docs"
+  deliverables_dir: "deliverables"
+
+llm:
+  mode: "auto"                       # auto | demo | openai
+  base_url: "https://api.openai.com/v1"
+  model: "gpt-4o-mini"
+  timeout_seconds: 35
+  temperature: 0.5
+  max_tokens: 2600
+
+tts:
+  mode: "auto"                       # auto | edge | silent
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+5%"                         # 9:16 内容成片语速
+  recap_rate: "-6%"                   # 16:9 复盘视频语速（更从容）
+  volume: "+0%"
+  max_concurrency: 3
+  scene_padding_seconds: 0.45
+
+video:
+  fps: 30
+  content_width: 1080
+  content_height: 1920
+  recap_width: 1920
+  recap_height: 1080
+  content_min_seconds: 40
+  content_max_seconds: 54
+  recap_min_seconds: 165
+  recap_max_seconds: 175
+  crf: 24
+  preset: "veryfast"
+  audio_bitrate: "128k"
+  browser_path: ""                   # 留空则自动查找 Edge / Chrome
+
+baseline:
+  manual_minutes: 90
+  manual_quality: 72
+  note: "示例基线：1 名运营手动完成同规格 45 秒内容视频的策划、脚本、分镜、配音与剪辑所需时间与质量估算；请在试点中替换为企业实测值。"
+
+validation:
+  pass_score: 80
+  target_score: 90
+  weights:
+    hook: 15
+    audience: 15
+    structure: 15
+    single_promise: 15
+    actionability: 15
+    cta: 10
+    platform_fit: 10
+    compliance: 5
+
+brand:
+  colors:
+    paper: "#F4F0E6"
+    card: "#FFFDF8"
+    teal: "#0D4F4A"
+    teal_2: "#1A7F76"
+    amber: "#C96A1B"
+    ink: "#1B2522"
+    muted: "#5F6B66"
+  forbidden_words:
+    - "最好"
+    - "第一品牌"
+    - "行业第一"
+    - "第一名"
+    - "顶级"
+    - "保证"
+    - "100%"
+    - "绝对"
+    - "稳赚"
+    - "零风险"
+    - "最低价"
+    - "国家级"
+    - "包治"
+    - "永久"
+  cta_keywords:
+    - "自检"
+    - "领取"
+    - "回复"
+    - "预约"
+    - "诊断"
+
+demo:
+  preset_id: "tianyi-partner-services"
+  generate_demo_video: true
